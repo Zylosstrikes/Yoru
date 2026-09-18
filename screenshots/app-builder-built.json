@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Yoru",
+      "hasCanvas": false,
+      "bodyTextLen": 1346,
+      "bodyTextHash": "7b5bab939e7884977f93d36888699e8df04aa304304584b363e37ef7d8bf6e80",
+      "bodyTextPrefix": "OPEN UNTIL LAST LIGHT Yoru Late conversations with original char",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Yoru",
+      "hasCanvas": false,
+      "bodyTextLen": 1346,
+      "bodyTextHash": "7b5bab939e7884977f93d36888699e8df04aa304304584b363e37ef7d8bf6e80",
+      "bodyTextPrefix": "OPEN UNTIL LAST LIGHT Yoru Late conversations with original char",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

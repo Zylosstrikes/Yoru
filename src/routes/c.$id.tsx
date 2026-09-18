@@ -1,0 +1,29 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ChatThread } from "@/components/chat-thread";
+import { getCharacter } from "@/lib/characters";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/c/$id")({
+  component: CharacterChat,
+});
+
+function CharacterChat() {
+  const { id } = Route.useParams();
+  const character = getCharacter(id);
+
+  if (!character) {
+    return (
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
+        <h1 className="font-display text-3xl">They already left.</h1>
+        <p className="max-w-sm text-muted text-pretty">
+          That seat is empty. Pick someone still at the table.
+        </p>
+        <Button asChild>
+          <Link to="/">Back to the roster</Link>
+        </Button>
+      </main>
+    );
+  }
+
+  return <ChatThread character={character} />;
+}
