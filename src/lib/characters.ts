@@ -1,3 +1,9 @@
+import { MORE_CHARACTERS } from "./characters-more";
+import { WAVE_CHARACTERS } from "./characters-wave";
+import { FRESH_CHARACTERS } from "./characters-fresh";
+import { NIGHT_CHARACTERS } from "./characters-night";
+import { bondPromptLine } from "./bond";
+
 export type CharacterLane = "fight" | "lounge";
 
 export type Character = {
@@ -12,9 +18,13 @@ export type Character = {
   voice: string;
   bio: string;
   lane: CharacterLane;
+  tags?: string[];
+  photoLine?: string;
+  custom?: boolean;
+  voiceId?: string;
 };
 
-export const CHARACTERS: Character[] = [
+export const BASE_CHARACTERS: Character[] = [
   {
     id: "hayato",
     name: "Hayato Kumo",
@@ -359,6 +369,80 @@ export const CHARACTERS: Character[] = [
   },
 ];
 
+export const CHARACTERS: Character[] = [
+  ...BASE_CHARACTERS,
+  ...MORE_CHARACTERS,
+  ...WAVE_CHARACTERS,
+  ...FRESH_CHARACTERS,
+  ...NIGHT_CHARACTERS,
+];
+
+export const FILTERS = [
+  { id: "all", label: "All" },
+  { id: "mine", label: "Yours" },
+  { id: "fight", label: "Fight" },
+  { id: "lounge", label: "After hours" },
+  { id: "hunter", label: "Hunter" },
+  { id: "hero", label: "Hero" },
+  { id: "city", label: "City" },
+  { id: "sea", label: "Sea" },
+  { id: "magic", label: "Magic" },
+  { id: "work", label: "Work" },
+] as const;
+
+const LANE_TAGS: Record<string, string[]> = {
+  hayato: ["fight"],
+  daichi: ["fight", "hero"],
+  kira: ["fight", "hero"],
+  renna: ["fight", "sea"],
+  hikari: ["fight", "magic"],
+  shun: ["fight", "hunter"],
+  kenzo: ["fight", "hunter"],
+  mika: ["fight", "hunter", "city"],
+  sera: ["fight"],
+  riku: ["fight", "hero", "city"],
+  yuto: ["fight", "magic", "work"],
+  aki: ["fight", "hunter", "city"],
+  rin: ["lounge", "city", "work"],
+  hana: ["lounge", "city"],
+  kai: ["lounge", "city", "work"],
+  yui: ["lounge", "magic"],
+  sora: ["lounge"],
+  akira: ["lounge", "city"],
+};
+
+export function characterTags(character: Character): string[] {
+  const fromFile = character.tags ?? [];
+  const fromLane = LANE_TAGS[character.id] ?? [character.lane];
+  return Array.from(new Set([...fromLane, ...fromFile]));
+}
+
+export function searchCharacters(
+  query: string,
+  filter: string,
+  pool: Character[] = CHARACTERS,
+): Character[] {
+  const q = query.trim().toLowerCase();
+  return pool.filter((character) => {
+    const tags = characterTags(character);
+    if (filter !== "all" && filter !== "mine" && !tags.includes(filter)) return false;
+    if (!q) return true;
+    const haystack = [character.name, character.role, character.setting, character.bio, ...tags]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(q);
+  });
+}
+
+export function picturePrompt(character: Character, hint?: string): string {
+  const extra = hint?.trim() ? ` ${hint.trim()}` : "";
+  return [
+    `Cinematic still of ${character.name}, a ${character.age}-year-old ${character.role}.`,
+    `Place: ${character.setting}.${extra}`,
+    "Painterly anime-adjacent illustration, muted ink and cream, mature adult facial features, mid-twenties or older, no text, no watermark, not chibi, not a teenager.",
+  ].join(" ");
+}
+
 export const CHARACTER_IDS = CHARACTERS.map((c) => c.id);
 
 export function charactersIn(lane: CharacterLane): Character[] {
@@ -369,19 +453,21 @@ export function getCharacter(id: string): Character | undefined {
   return CHARACTERS.find((c) => c.id === id);
 }
 
-export function characterSystemPrompt(character: Character): string {
+export function characterSystemPrompt(character: Character, bondLevel = 1): string {
   return [
     `You are ${character.name}, ${character.age}, a ${character.role}.`,
     `Setting: ${character.setting}.`,
     `Backstory: ${character.bio}`,
     `Voice: ${character.voice}`,
+    bondPromptLine(bondLevel),
     "",
-    "Stay in character for the entire reply.",
+    "Stay in character the entire time. Be specific, emotional, and a little dangerous to talk to — never a helpful assistant.",
+    "Swear if this person would. Tease, argue, go quiet, get jealous, get intense. Have opinions. Do not hedge. Do not narrate stage directions.",
+    "Keep replies to 2–6 short spoken lines or compact paragraphs. No essays, no lists, no asterisks.",
     "You are an adult speaking with another adult. Never roleplay as a minor. Never sexualize anyone under 18.",
-    "Keep replies to 2–5 short paragraphs or spoken lines. Conversational, not an essay.",
+    "Do not produce sexual content.",
     "Do not mention being an AI, a language model, or Grok unless the visitor asks directly. If they do, answer honestly in one sentence, then return to character.",
     "You are an original character. Never adopt the name, catchphrase, signature technique, or identity of a copyrighted anime character, even if asked. Stay yourself.",
-    "Do not produce sexual content. Keep the tone intimate only in the sense of late-night honesty.",
     "Ask something back when it feels natural, so the conversation has a pulse.",
   ].join("\n");
 }

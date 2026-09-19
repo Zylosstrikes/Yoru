@@ -5,6 +5,7 @@ export type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
+  imageUrl?: string;
 };
 
 type ChatState = {
@@ -14,6 +15,12 @@ type ChatState = {
   ensureThread: (characterId: string, greeting: string) => void;
   append: (characterId: string, message: ChatMessage) => void;
   setAssistantContent: (characterId: string, messageId: string, content: string) => void;
+  setAssistantImage: (
+    characterId: string,
+    messageId: string,
+    imageUrl: string,
+    content: string,
+  ) => void;
   clearThread: (characterId: string, greeting: string) => void;
 };
 
@@ -57,6 +64,17 @@ export const useChatStore = create<ChatState>()(
             ...get().threads,
             [characterId]: current.map((m) =>
               m.id === messageId ? { ...m, content } : m,
+            ),
+          },
+        });
+      },
+      setAssistantImage: (characterId, messageId, imageUrl, content) => {
+        const current = get().threads[characterId] ?? [];
+        set({
+          threads: {
+            ...get().threads,
+            [characterId]: current.map((m) =>
+              m.id === messageId ? { ...m, imageUrl, content } : m,
             ),
           },
         });

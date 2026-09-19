@@ -33,6 +33,7 @@
 
   --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: ease-in-out;
   --motion-quick: 150ms;
   --motion-fast: 250ms;
   --motion-slow: 400ms;
@@ -75,17 +76,13 @@
 }
 
 .character-grid > a:nth-child(1) .stagger-in { animation-delay: 0ms; }
-.character-grid > a:nth-child(2) .stagger-in { animation-delay: 60ms; }
-.character-grid > a:nth-child(3) .stagger-in { animation-delay: 120ms; }
-.character-grid > a:nth-child(4) .stagger-in { animation-delay: 180ms; }
-.character-grid > a:nth-child(5) .stagger-in { animation-delay: 240ms; }
-.character-grid > a:nth-child(6) .stagger-in { animation-delay: 300ms; }
-.character-grid > a:nth-child(7) .stagger-in { animation-delay: 360ms; }
-.character-grid > a:nth-child(8) .stagger-in { animation-delay: 420ms; }
-.character-grid > a:nth-child(9) .stagger-in { animation-delay: 480ms; }
-.character-grid > a:nth-child(10) .stagger-in { animation-delay: 540ms; }
-.character-grid > a:nth-child(11) .stagger-in { animation-delay: 600ms; }
-.character-grid > a:nth-child(12) .stagger-in { animation-delay: 660ms; }
+.character-grid > a:nth-child(2) .stagger-in { animation-delay: 40ms; }
+.character-grid > a:nth-child(3) .stagger-in { animation-delay: 80ms; }
+.character-grid > a:nth-child(4) .stagger-in { animation-delay: 120ms; }
+.character-grid > a:nth-child(5) .stagger-in { animation-delay: 160ms; }
+.character-grid > a:nth-child(6) .stagger-in { animation-delay: 200ms; }
+.character-grid > a:nth-child(7) .stagger-in { animation-delay: 240ms; }
+.character-grid > a:nth-child(8) .stagger-in { animation-delay: 280ms; }
 
 .stagger-in {
   animation: fade-up var(--motion-slow) var(--ease-smooth-out) both;
@@ -144,9 +141,261 @@
   }
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-portrait {
+  outline: none;
+}
+
+.chat-veil {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 72%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 78%, transparent) 28%, transparent 58%);
+}
+
+.chat-line {
+  text-shadow: 0 1px 12px color-mix(in oklab, var(--color-background) 70%, transparent);
+}
+
+.portrait-drift {
+  animation: portrait-drift 28s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 18%;
+  will-change: transform;
+}
+
+@keyframes portrait-drift {
+  from {
+    transform: scale(1.08) translate3d(-1.4%, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(1.6%, -2.2%, 0);
+  }
+}
+
+.passing-wrap {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.passing-track {
+  display: flex;
+  width: max-content;
+  gap: 12px;
+  padding-inline: 16px;
+  animation: passing-scroll 48s linear infinite;
+}
+
+.passing-wrap:hover .passing-track,
+.passing-wrap:focus-within .passing-track {
+  animation-play-state: paused;
+}
+
+.passing-item img {
+  outline: none;
+}
+
+@keyframes passing-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.dust-field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.dust-field span {
+  position: absolute;
+  bottom: -8%;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-foreground) 32%, transparent);
+  animation: dust-rise 22s linear infinite;
+}
+
+.dust-field span:nth-child(1) { left: 6%; animation-duration: 18s; animation-delay: -4s; }
+.dust-field span:nth-child(2) { left: 14%; width: 2px; height: 2px; animation-duration: 24s; animation-delay: -11s; }
+.dust-field span:nth-child(3) { left: 22%; animation-duration: 20s; animation-delay: -2s; }
+.dust-field span:nth-child(4) { left: 31%; width: 2px; height: 2px; animation-duration: 26s; animation-delay: -16s; }
+.dust-field span:nth-child(5) { left: 39%; animation-duration: 19s; animation-delay: -7s; }
+.dust-field span:nth-child(6) { left: 48%; width: 4px; height: 4px; animation-duration: 28s; animation-delay: -9s; }
+.dust-field span:nth-child(7) { left: 55%; animation-duration: 21s; animation-delay: -13s; }
+.dust-field span:nth-child(8) { left: 63%; width: 2px; height: 2px; animation-duration: 17s; animation-delay: -1s; }
+.dust-field span:nth-child(9) { left: 71%; animation-duration: 23s; animation-delay: -18s; }
+.dust-field span:nth-child(10) { left: 78%; width: 2px; height: 2px; animation-duration: 25s; animation-delay: -6s; }
+.dust-field span:nth-child(11) { left: 86%; animation-duration: 19s; animation-delay: -14s; }
+.dust-field span:nth-child(12) { left: 92%; width: 3px; height: 3px; animation-duration: 27s; animation-delay: -8s; }
+.dust-field span:nth-child(13) { left: 11%; width: 2px; height: 2px; animation-duration: 22s; animation-delay: -20s; }
+.dust-field span:nth-child(14) { left: 97%; animation-duration: 16s; animation-delay: -3s; }
+
+@keyframes dust-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(18px, -110dvh, 0);
+    opacity: 0;
+  }
+}
+
+.music-wait {
+  animation: music-wait 2.4s ease-in-out infinite;
+}
+
+@keyframes music-wait {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.chat-frame {
+  background: color-mix(in oklab, var(--color-background) 46%, transparent);
+  box-shadow: var(--shadow-border);
+  backdrop-filter: blur(10px);
+}
+
+.call-frame {
+  box-shadow: var(--shadow-border);
+}
+
+.bond-track {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-foreground) 16%, transparent);
+}
+
+.bond-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-foreground);
+}
+
+.mood-listen {
+  animation: mood-listen 1.8s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 18%;
+  will-change: transform;
+}
+
+@keyframes mood-listen {
+  from { transform: scale(1.12) translate3d(0, 1%, 0); }
+  to { transform: scale(1.18) translate3d(0, -1%, 0); }
+}
+
+.mood-curious {
+  animation: mood-curious 2.2s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 18%;
+  will-change: transform;
+}
+
+@keyframes mood-curious {
+  from { transform: scale(1.1) rotate(-1.1deg) translate3d(-1%, 0, 0); }
+  to { transform: scale(1.16) rotate(1.3deg) translate3d(1.2%, -1%, 0); }
+}
+
+.mood-warm {
+  animation: mood-warm 2.4s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 16%;
+  will-change: transform;
+}
+
+@keyframes mood-warm {
+  from { transform: scale(1.16) translate3d(0, 0, 0); }
+  to { transform: scale(1.24) translate3d(0, -2%, 0); }
+}
+
+.mood-tense {
+  animation: mood-tense 0.42s var(--ease-in-out) infinite;
+  transform-origin: 50% 18%;
+  will-change: transform;
+}
+
+@keyframes mood-tense {
+  0%,
+  100% { transform: scale(1.1) translate3d(0, 0, 0); }
+  25% { transform: scale(1.1) translate3d(-1.1%, 0.4%, 0); }
+  75% { transform: scale(1.1) translate3d(1.1%, -0.4%, 0); }
+}
+
+.mood-down {
+  animation: mood-down 3s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 22%;
+  filter: saturate(0.78) brightness(0.92);
+  will-change: transform;
+}
+
+@keyframes mood-down {
+  from { transform: scale(1.08) translate3d(0, 2%, 0); }
+  to { transform: scale(1.1) translate3d(0, 4%, 0); }
+}
+
+.mood-sharp,
+.mood-speak {
+  animation: mood-speak 0.9s var(--ease-in-out) infinite alternate;
+  transform-origin: 50% 16%;
+  will-change: transform;
+}
+
+@keyframes mood-speak {
+  from { transform: scale(1.12); }
+  to { transform: scale(1.2) translate3d(0, -1.4%, 0); }
+}
+
+.veil-warm {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 62%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 70%, transparent) 28%, transparent 58%);
+}
+
+.veil-down {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 80%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 86%, transparent) 32%, transparent 58%);
+}
+
+.veil-tense {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 55%, transparent), transparent 16%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 72%, transparent) 26%, transparent 54%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stagger-in,
-  .typing-dots span {
+  .typing-dots span,
+  .portrait-drift,
+  .passing-track,
+  .dust-field span,
+  .music-wait,
+  .mood-listen,
+  .mood-curious,
+  .mood-warm,
+  .mood-tense,
+  .mood-down,
+  .mood-sharp,
+  .mood-speak {
     animation: none;
   }
 
@@ -154,5 +403,13 @@
     opacity: 1;
     transform: none;
     filter: none;
+  }
+
+  .portrait-drift {
+    transform: none;
+  }
+
+  .dust-field {
+    display: none;
   }
 }

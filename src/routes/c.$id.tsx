@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChatThread } from "@/components/chat-thread";
 import { getCharacter } from "@/lib/characters";
+import { useCustomStore } from "@/lib/custom-store";
+import { isCustomId } from "@/lib/persona";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/c/$id")({
@@ -9,7 +11,14 @@ export const Route = createFileRoute("/c/$id")({
 
 function CharacterChat() {
   const { id } = Route.useParams();
-  const character = getCharacter(id);
+  const builtIn = getCharacter(id);
+  const hydrated = useCustomStore((s) => s.hydrated);
+  const custom = useCustomStore((s) => s.get(id));
+  const character = builtIn ?? custom;
+
+  if (isCustomId(id) && !hydrated) {
+    return <div className="min-h-dvh bg-background" />;
+  }
 
   if (!character) {
     return (

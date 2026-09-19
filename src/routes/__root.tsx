@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { ChatHydration } from "@/components/chat-hydration";
+import { NightAudioProvider } from "@/components/night-audio";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
@@ -40,15 +41,17 @@ export const Route = createRootRoute({
         <PreviewHostBridge />
         <AuthProvider>
           <TooltipProvider delayDuration={250}>
-            <ChatHydration />
-            <Outlet />
-            <Toaster
-              theme="dark"
-              position="top-center"
-              toastOptions={{
-                className: "bg-card text-foreground border-border",
-              }}
-            />
+            <NightAudioProvider>
+              <ChatHydration />
+              <Outlet />
+              <Toaster
+                theme="dark"
+                position="top-center"
+                toastOptions={{
+                  className: "bg-card text-foreground border-border",
+                }}
+              />
+            </NightAudioProvider>
           </TooltipProvider>
         </AuthProvider>
         <Scripts />

@@ -10,7 +10,12 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CreateRouteImport } from './routes/create'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ApiPictureRouteImport } from './routes/api/picture'
+import { Route as ApiPortraitRouteImport } from './routes/api/portrait'
+import { Route as ApiSttRouteImport } from './routes/api/stt'
+import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as CIdRouteImport } from './routes/c.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -18,9 +23,34 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPictureRoute = ApiPictureRouteImport.update({
+  id: '/api/picture',
+  path: '/api/picture',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPortraitRoute = ApiPortraitRouteImport.update({
+  id: '/api/portrait',
+  path: '/api/portrait',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSttRoute = ApiSttRouteImport.update({
+  id: '/api/stt',
+  path: '/api/stt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiTtsRoute = ApiTtsRouteImport.update({
+  id: '/api/tts',
+  path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CIdRoute = CIdRouteImport.update({
@@ -31,31 +61,76 @@ const CIdRoute = CIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/picture': typeof ApiPictureRoute
+  '/api/portrait': typeof ApiPortraitRoute
+  '/api/stt': typeof ApiSttRoute
+  '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/picture': typeof ApiPictureRoute
+  '/api/portrait': typeof ApiPortraitRoute
+  '/api/stt': typeof ApiSttRoute
+  '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
   '/api/chat': typeof ApiChatRoute
+  '/api/picture': typeof ApiPictureRoute
+  '/api/portrait': typeof ApiPortraitRoute
+  '/api/stt': typeof ApiSttRoute
+  '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/chat' | '/c/$id'
+  fullPaths:
+    | '/'
+    | '/create'
+    | '/api/chat'
+    | '/api/picture'
+    | '/api/portrait'
+    | '/api/stt'
+    | '/api/tts'
+    | '/c/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/chat' | '/c/$id'
-  id: '__root__' | '/' | '/api/chat' | '/c/$id'
+  to:
+    | '/'
+    | '/create'
+    | '/api/chat'
+    | '/api/picture'
+    | '/api/portrait'
+    | '/api/stt'
+    | '/api/tts'
+    | '/c/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/create'
+    | '/api/chat'
+    | '/api/picture'
+    | '/api/portrait'
+    | '/api/stt'
+    | '/api/tts'
+    | '/c/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CreateRoute: typeof CreateRoute
   ApiChatRoute: typeof ApiChatRoute
+  ApiPictureRoute: typeof ApiPictureRoute
+  ApiPortraitRoute: typeof ApiPortraitRoute
+  ApiSttRoute: typeof ApiSttRoute
+  ApiTtsRoute: typeof ApiTtsRoute
   CIdRoute: typeof CIdRoute
 }
 
@@ -68,11 +143,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
       fullPath: '/api/chat'
       preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/picture': {
+      id: '/api/picture'
+      path: '/api/picture'
+      fullPath: '/api/picture'
+      preLoaderRoute: typeof ApiPictureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/portrait': {
+      id: '/api/portrait'
+      path: '/api/portrait'
+      fullPath: '/api/portrait'
+      preLoaderRoute: typeof ApiPortraitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stt': {
+      id: '/api/stt'
+      path: '/api/stt'
+      fullPath: '/api/stt'
+      preLoaderRoute: typeof ApiSttRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/tts': {
+      id: '/api/tts'
+      path: '/api/tts'
+      fullPath: '/api/tts'
+      preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/c/$id': {
@@ -87,7 +197,12 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CreateRoute: CreateRoute,
   ApiChatRoute: ApiChatRoute,
+  ApiPictureRoute: ApiPictureRoute,
+  ApiPortraitRoute: ApiPortraitRoute,
+  ApiSttRoute: ApiSttRoute,
+  ApiTtsRoute: ApiTtsRoute,
   CIdRoute: CIdRoute,
 }
 export const routeTree = rootRouteImport

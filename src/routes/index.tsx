@@ -1,71 +1,155 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Plus, Search, Shuffle } from "lucide-react";
 import { CharacterCard } from "@/components/character-card";
-import { charactersIn } from "@/lib/characters";
+import { DustField } from "@/components/dust-field";
+import { DiscoverFeed } from "@/components/home-feed";
+import { MusicToggle } from "@/components/night-audio";
+import { Input } from "@/components/ui/input";
+import { CHARACTERS, FILTERS, searchCharacters } from "@/lib/characters";
+import { buildHomeFeed, readShuffleSeed, shuffleList, writeShuffleSeed } from "@/lib/home-feed";
+import { useCustomStore } from "@/lib/custom-store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
-  const fight = charactersIn("fight");
-  const lounge = charactersIn("lounge");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [seed, setSeed] = useState(1);
+  const [showAll, setShowAll] = useState(false);
+  const custom = useCustomStore((s) => s.characters);
+  const pool = filter === "mine" ? custom : [...custom, ...CHARACTERS];
+  const results = useMemo(
+    () => searchCharacters(query, filter, pool),
+    [query, filter, pool],
+  );
+  const browsing = query.trim().length === 0 && filter === "all" && !showAll;
+  const feed = useMemo(() => buildHomeFeed([...custom, ...CHARACTERS], seed), [custom, seed]);
+  const shuffledResults = useMemo(() => shuffleList(results, seed + 99), [results, seed]);
+
+  useEffect(() => {
+    setSeed(readShuffleSeed());
+  }, []);
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <header className="mb-12 max-w-xl sm:mb-16">
-          <p className="mb-4 text-xs font-medium tracking-widest text-muted uppercase">
-            Open until last light
-          </p>
-          <h1 className="font-display text-5xl leading-tight tracking-tight text-balance sm:text-6xl">
-            Yoru
-          </h1>
-          <p className="mt-4 max-w-md text-lg leading-relaxed text-muted text-pretty">
-            Late conversations with original characters. The loud ones first.
-            The quiet ones still awake downstairs.
-          </p>
-        </header>
+    <main className="relative min-h-dvh overflow-x-hidden bg-background text-foreground">
+      <DustField />
+      <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-1">
+            <h1 className="font-display text-2xl leading-none tracking-tight">Yoru</h1>
+            <div className="ml-auto flex items-center gap-1">
+              <MusicToggle />
+              <button
+                type="button"
+                aria-label="Shuffle the roster"
+                onClick={() => {
+                  setShowAll(false);
+                  setSeed(writeShuffleSeed());
+                }}
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+              >
+                <Shuffle className="size-4" />
+              </button>
+              <Link
+                to="/create"
+                aria-label="Create character"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+              >
+                <Plus className="size-5" />
+              </Link>
+            </div>
+          </div>
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle"
+              aria-hidden="true"
+            />
+            <Input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setShowAll(false);
+              }}
+              placeholder="Search characters"
+              aria-label="Search characters"
+              className="h-11 rounded-lg bg-secondary pl-10 shadow-none"
+              suppressHydrationWarning
+            />
+          </div>
+          <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
+            <div className="flex w-max gap-2 pb-1">
+              {FILTERS.map((chip) => {
+                const active = filter === chip.id && !showAll;
+                return (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setFilter(chip.id);
+                      setShowAll(false);
+                    }}
+                    className={cn(
+                      "h-10 rounded-full px-3.5 text-sm font-medium transition-[background-color,color] duration-[var(--motion-quick)] ease-[var(--ease-out)]",
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary text-muted hover:text-foreground",
+                    )}
+                  >
+                    {chip.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <Roster
-          label="Still in the fight"
-          hint="Twelve seats from the big tropes. Original names, original worlds."
-          characters={fight}
-        />
-
-        <Roster
-          label="After hours"
-          hint="If you'd rather sit than spar."
-          characters={lounge}
-        />
-
-        <p className="mt-12 max-w-md text-sm leading-relaxed text-subtle text-pretty">
-          Original adults. Threads stay on this device.
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+        {browsing ? (
+          <>
+            <DiscoverFeed feed={feed} />
+            <div className="mt-10 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="h-11 rounded-full bg-secondary px-5 text-sm font-medium text-foreground"
+              >
+                Show everyone
+              </button>
+            </div>
+          </>
+        ) : shuffledResults.length === 0 ? (
+          <div className="py-16 text-center">
+            <p className="text-muted">
+              {filter === "mine"
+                ? "No one of yours yet."
+                : "No one by that name is awake."}
+            </p>
+            {filter === "mine" ? (
+              <Link to="/create" className="mt-4 inline-block text-sm text-foreground underline-offset-4 hover:underline">
+                Make one
+              </Link>
+            ) : null}
+          </div>
+        ) : (
+          <section aria-label="Characters">
+            <p className="mb-4 text-sm text-muted">
+              {`${shuffledResults.length} ${shuffledResults.length === 1 ? "character" : "characters"}`}
+            </p>
+            <div className="character-grid grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+              {shuffledResults.map((character) => (
+                <CharacterCard key={character.id} character={character} />
+              ))}
+            </div>
+          </section>
+        )}
+        <p className="mt-10 max-w-md text-sm leading-relaxed text-subtle text-pretty">
+          Original adults. Make your own. Ask for a picture. Threads stay here.
         </p>
       </div>
     </main>
-  );
-}
-
-function Roster({
-  label,
-  hint,
-  characters,
-}: {
-  label: string;
-  hint: string;
-  characters: ReturnType<typeof charactersIn>;
-}) {
-  return (
-    <section aria-label={label} className="mb-14 sm:mb-16">
-      <div className="mb-5 max-w-lg">
-        <h2 className="font-display text-3xl leading-tight tracking-tight text-balance">
-          {label}
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted text-pretty">{hint}</p>
-      </div>
-      <div className="character-grid grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
-        {characters.map((character) => (
-          <CharacterCard key={character.id} character={character} />
-        ))}
-      </div>
-    </section>
   );
 }
