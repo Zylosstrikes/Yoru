@@ -15,6 +15,16 @@
   --color-accent-foreground: #0c0c0d;
   --color-border: color-mix(in oklab, var(--color-foreground) 12%, transparent);
   --color-ring: #c5cdd6;
+  --color-blush: #ff4b8a;
+  --color-blush-foreground: #2a0814;
+  --color-lilac: #9b7cff;
+  --color-lilac-foreground: #160a2c;
+  --color-aqua: #2ee0c8;
+  --color-aqua-foreground: #04221c;
+  --color-honey: #f6c453;
+  --color-honey-foreground: #2a1a04;
+  --color-sky: #6aa8ff;
+  --color-sky-foreground: #071428;
   --color-destructive: #c45c4a;
   --color-input: #1c1c1e;
 
@@ -156,8 +166,29 @@
 
 .chat-veil {
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 72%, transparent), transparent 18%),
-    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 78%, transparent) 28%, transparent 58%);
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 28%, transparent), transparent 20%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 38%, transparent) 16%, transparent 46%);
+}
+
+.card-wash-blush {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-blush) 78%, #14060c) 0%, transparent 64%);
+}
+.card-wash-lilac {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-lilac) 72%, #100818) 0%, transparent 64%);
+}
+.card-wash-aqua {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-aqua) 62%, #041814) 0%, transparent 64%);
+}
+.card-wash-honey {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-honey) 62%, #1a1004) 0%, transparent 64%);
+}
+.card-wash-sky {
+  background: linear-gradient(to top, color-mix(in oklab, var(--color-sky) 68%, #061018) 0%, transparent 64%);
+}
+
+.talk-cta {
+  background: linear-gradient(105deg, var(--color-blush), var(--color-lilac));
+  color: #fff8fb;
 }
 
 .chat-line {
@@ -193,8 +224,15 @@
 }
 
 .passing-wrap:hover .passing-track,
-.passing-wrap:focus-within .passing-track {
+.passing-wrap:focus-within .passing-track,
+.passing-wrap:active .passing-track {
   animation-play-state: paused;
+}
+
+@media (hover: none) {
+  .passing-track {
+    animation-duration: 90s;
+  }
 }
 
 .passing-item img {
@@ -270,10 +308,112 @@
   }
 }
 
-.chat-frame {
-  background: color-mix(in oklab, var(--color-background) 46%, transparent);
+.portrait-live {
+  animation: portrait-live 16s var(--ease-in-out) infinite;
+  transform-origin: 50% 14%;
+  will-change: transform;
+}
+
+@keyframes portrait-live {
+  0%,
+  16% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  22%,
+  38% {
+    transform: scale(1.1) translate3d(-1.4%, -0.8%, 0);
+  }
+  44%,
+  60% {
+    transform: scale(1.06) translate3d(1.2%, 0.4%, 0);
+  }
+  66%,
+  82% {
+    transform: scale(1.12) translate3d(0.2%, -1.2%, 0);
+  }
+  88%,
+  100% {
+    transform: scale(1.04) translate3d(0.4%, 0, 0);
+  }
+}
+
+.talkie-pic {
+  filter: contrast(1.14) saturate(1.2) brightness(1.04);
+  object-position: center 14%;
+  outline: none;
+}
+
+.video-veil {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 22%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 32%, transparent) 14%, transparent 40%);
+}
+
+.video-grain {
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in oklab, var(--color-foreground) 18%, transparent) 0,
+      transparent 1px,
+      transparent 3px
+    );
+  animation: grain-shift 0.8s steps(2) infinite;
+}
+
+@keyframes grain-shift {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-1%, 1%, 0); }
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--color-foreground);
+  animation: live-pulse 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes live-pulse {
+  0%,
+  100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.pip-cam {
+  outline: none;
   box-shadow: var(--shadow-border);
-  backdrop-filter: blur(10px);
+  transform: scaleX(-1);
+}
+
+.pip-off {
+  outline: none;
+  box-shadow: var(--shadow-border);
+  background: color-mix(in oklab, var(--color-background) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.chat-frame {
+  background: transparent;
+}
+
+.veil-warm {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 22%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 32%, transparent) 16%, transparent 46%);
+}
+
+.veil-down {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 40%, transparent), transparent 18%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 48%, transparent) 18%, transparent 46%);
+}
+
+.veil-tense {
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 18%, transparent), transparent 16%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 30%, transparent) 14%, transparent 42%);
 }
 
 .call-frame {
@@ -364,24 +504,6 @@
   to { transform: scale(1.2) translate3d(0, -1.4%, 0); }
 }
 
-.veil-warm {
-  background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 62%, transparent), transparent 18%),
-    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 70%, transparent) 28%, transparent 58%);
-}
-
-.veil-down {
-  background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 80%, transparent), transparent 18%),
-    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 86%, transparent) 32%, transparent 58%);
-}
-
-.veil-tense {
-  background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 55%, transparent), transparent 16%),
-    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 72%, transparent) 26%, transparent 54%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stagger-in,
   .typing-dots span,
@@ -395,7 +517,10 @@
   .mood-tense,
   .mood-down,
   .mood-sharp,
-  .mood-speak {
+  .mood-speak,
+  .portrait-live,
+  .video-grain,
+  .live-dot {
     animation: none;
   }
 
@@ -405,11 +530,24 @@
     filter: none;
   }
 
-  .portrait-drift {
+  .portrait-drift,
+  .portrait-live {
     transform: none;
   }
 
   .dust-field {
     display: none;
   }
+}
+
+.soul-card {
+  background: color-mix(in oklab, var(--color-secondary) 88%, #2a2420);
+  box-shadow: var(--shadow-border);
+}
+
+.clip-stage,
+.movie-stage,
+.song-stage {
+  object-position: center 18%;
+  animation: portrait-drift 8s var(--ease-in-out) infinite alternate;
 }

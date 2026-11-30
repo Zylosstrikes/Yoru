@@ -2,12 +2,13 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { ChatHydration } from "@/components/chat-hydration";
+import { CreatorClaim } from "@/components/creator-claim";
 import { NightAudioProvider } from "@/components/night-audio";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "sonner";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Yoru";
+const APP_NAME = "Lantern Yoru";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -19,6 +20,10 @@ export const Route = createRootRoute({
         name: "description",
         content: "Late conversations with original characters.",
       },
+      { name: "application-name", content: APP_NAME },
+      { name: "apple-mobile-web-app-title", content: APP_NAME },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { name: "theme-color", content: "#0c0c0d" },
     ],
     links: [
@@ -29,7 +34,7 @@ export const Route = createRootRoute({
       },
       { rel: "stylesheet", href: appCss },
       { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
+      { rel: "apple-touch-icon", href: "/icon-180.png" },
     ],
   }),
   component: () => (
@@ -43,6 +48,7 @@ export const Route = createRootRoute({
           <TooltipProvider delayDuration={250}>
             <NightAudioProvider>
               <ChatHydration />
+              <CreatorClaim />
               <Outlet />
               <Toaster
                 theme="dark"

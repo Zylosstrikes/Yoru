@@ -1,8 +1,19 @@
 import { Link } from "@tanstack/react-router";
+import { Heart } from "lucide-react";
+import { LivePortrait } from "@/components/live-portrait";
 import { bondProgress } from "@/lib/bond";
 import { useBondStore } from "@/lib/bond-store";
 import type { Character } from "@/lib/characters";
+import { useFavStore } from "@/lib/fav-store";
 import { cn } from "@/lib/utils";
+
+const WASH = ["card-wash-blush", "card-wash-lilac", "card-wash-aqua", "card-wash-honey", "card-wash-sky"] as const;
+
+function washOf(id: string) {
+  let n = 0;
+  for (let i = 0; i < id.length; i += 1) n = (n + id.charCodeAt(i)) % WASH.length;
+  return WASH[n] ?? WASH[0];
+}
 
 export function CharacterCard({
   character,
@@ -13,6 +24,8 @@ export function CharacterCard({
 }) {
   const xp = useBondStore((s) => s.xp[character.id] ?? 0);
   const bond = xp > 0 ? bondProgress(xp) : null;
+  const saved = useFavStore((s) => s.ids.includes(character.id));
+  const toggle = useFavStore((s) => s.toggle);
 
   return (
     <Link
@@ -24,28 +37,39 @@ export function CharacterCard({
       )}
     >
       <article className="stagger-in relative aspect-portrait bg-card">
-        <img
+        <LivePortrait
           src={character.portrait}
-          alt=""
-          className="absolute inset-0 size-full object-cover object-top transition-transform duration-[var(--motion-slow)] ease-[var(--ease-smooth-out)] group-hover:scale-105 group-focus-visible:scale-105"
+          id={character.id}
+          className="absolute inset-0 size-full object-cover scale-105"
         />
-        <div
-          className="absolute inset-0 bg-linear-to-t from-background via-background/20 to-transparent"
-          aria-hidden="true"
-        />
+        <div className={cn("absolute inset-0", washOf(character.id))} aria-hidden="true" />
+        <button
+          type="button"
+          aria-label={saved ? "Unsave" : "Save"}
+          aria-pressed={saved}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle(character.id);
+          }}
+          className="absolute top-2 right-2 z-10 inline-flex size-9 items-center justify-center rounded-full bg-background/45 text-blush"
+        >
+          <Heart className={cn("size-4", saved && "fill-blush")} />
+        </button>
         {bond ? (
-          <p className="absolute top-2 left-2 rounded-full bg-background/70 px-2 py-0.5 text-xs font-medium text-foreground shadow-[var(--shadow-border)]">
+          <p className="absolute top-2 left-2 rounded-full bg-honey px-2 py-0.5 text-xs font-medium text-honey-foreground">
             Lv. {bond.level}
           </p>
         ) : null}
         <div className="absolute inset-x-0 bottom-0 flex flex-col gap-0.5 p-3">
-          <p className="truncate text-xs font-medium tracking-wide text-muted">
+          <h2 className="truncate font-display text-2xl leading-none text-foreground">
+            {character.name.split(" ")[0]}
+          </h2>
+          <p className="truncate text-xs font-medium tracking-wide text-blush">
             {character.custom ? "Yours · " : ""}
             {character.role}
           </p>
-          <h2 className="truncate font-display text-lg leading-tight text-foreground sm:text-xl">
-            {character.name.split(" ")[0]}
-          </h2>
         </div>
       </article>
     </Link>

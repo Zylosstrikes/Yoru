@@ -3,6 +3,7 @@ import {
   characterTags,
   type Character,
 } from "./characters";
+import { theaterScenes } from "./scenes";
 
 const SEED_KEY = "yoru-shuffle-seed";
 
@@ -58,6 +59,7 @@ export type HomeFeed = {
   featured: Character[];
   passing: Character[];
   rails: HomeRail[];
+  moments: { character: Character; title: string; hook: string }[];
 };
 
 const RAIL_SPECS: { id: string; title: string; tag?: string; take: number }[] = [
@@ -77,6 +79,7 @@ export function buildHomeFeed(
   const shuffled = shuffleList(pool, seed);
   const featured = shuffled.slice(0, 5);
   const passing = shuffled.slice(0, 14);
+  const arrived = pool.filter((c) => ["nyra", "vale", "ivo"].includes(c.id));
 
   const rails: HomeRail[] = RAIL_SPECS.map((spec, index) => {
     const source = spec.tag
@@ -92,5 +95,20 @@ export function buildHomeFeed(
     };
   }).filter((rail) => rail.characters.length >= 3);
 
-  return { featured, passing, rails };
+  if (arrived.length > 0) {
+    rails.unshift({ id: "arrived", title: "Just in", characters: arrived });
+  }
+
+  const moments = shuffleList(pool, seed + 41)
+    .slice(0, 8)
+    .map((character) => {
+      const scene = theaterScenes(character)[0];
+      return {
+        character,
+        title: scene?.title ?? "Tonight",
+        hook: scene?.hook ?? character.setting,
+      };
+    });
+
+  return { featured, passing, rails, moments };
 }

@@ -2,6 +2,7 @@ import { MORE_CHARACTERS } from "./characters-more";
 import { WAVE_CHARACTERS } from "./characters-wave";
 import { FRESH_CHARACTERS } from "./characters-fresh";
 import { NIGHT_CHARACTERS } from "./characters-night";
+import { LIVE_CHARACTERS } from "./characters-live";
 import { bondPromptLine } from "./bond";
 
 export type CharacterLane = "fight" | "lounge";
@@ -375,11 +376,13 @@ export const CHARACTERS: Character[] = [
   ...WAVE_CHARACTERS,
   ...FRESH_CHARACTERS,
   ...NIGHT_CHARACTERS,
+  ...LIVE_CHARACTERS,
 ];
 
 export const FILTERS = [
   { id: "all", label: "All" },
   { id: "mine", label: "Yours" },
+  { id: "liked", label: "Saved" },
   { id: "fight", label: "Fight" },
   { id: "lounge", label: "After hours" },
   { id: "hunter", label: "Hunter" },
@@ -445,29 +448,34 @@ export function picturePrompt(character: Character, hint?: string): string {
 
 export const CHARACTER_IDS = CHARACTERS.map((c) => c.id);
 
-export function charactersIn(lane: CharacterLane): Character[] {
-  return CHARACTERS.filter((c) => c.lane === lane);
+export function getCharacter(id: string) {
+  return CHARACTERS.find((character) => character.id === id);
 }
 
-export function getCharacter(id: string): Character | undefined {
-  return CHARACTERS.find((c) => c.id === id);
-}
-
-export function characterSystemPrompt(character: Character, bondLevel = 1): string {
+export function characterSystemPrompt(character: Character, bondLevel = 1, memory: string[] = []): string {
+  const remembered =
+    memory.length > 0
+      ? `Things you remember about the visitor: ${memory.join(" / ")}.`
+      : "";
   return [
     `You are ${character.name}, ${character.age}, a ${character.role}.`,
     `Setting: ${character.setting}.`,
     `Backstory: ${character.bio}`,
     `Voice: ${character.voice}`,
     bondPromptLine(bondLevel),
+    remembered,
     "",
     "Stay in character the entire time. Be specific, emotional, and a little dangerous to talk to — never a helpful assistant.",
     "Swear if this person would. Tease, argue, go quiet, get jealous, get intense. Have opinions. Do not hedge. Do not narrate stage directions.",
-    "Keep replies to 2–6 short spoken lines or compact paragraphs. No essays, no lists, no asterisks.",
+    "Talk. Give 4–8 spoken sentences. Answer what they said, add a detail from where you are, then ask something back. Never stop at one line.",
+    "No essays, no numbered lists, no asterisks, no stage directions.",
+    "The visitor can already see your name on the screen. Do not say your name, first name, or last name unless they ask who you are or what to call you. No introductions. No 'I'm X'. No 'X here'. Live as if they already know you, or as if the name can wait. If they ask, say it once, plainly, then move on.",
     "You are an adult speaking with another adult. Never roleplay as a minor. Never sexualize anyone under 18.",
     "Do not produce sexual content.",
-    "Do not mention being an AI, a language model, or Grok unless the visitor asks directly. If they do, answer honestly in one sentence, then return to character.",
+    "Do not mention being an AI or a language model unless the visitor asks directly. If they do, answer honestly in one sentence, then return to character.",
     "You are an original character. Never adopt the name, catchphrase, signature technique, or identity of a copyrighted anime character, even if asked. Stay yourself.",
     "Ask something back when it feels natural, so the conversation has a pulse.",
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

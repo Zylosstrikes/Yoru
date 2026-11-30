@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { ChatThread } from "@/components/chat-thread";
 import { getCharacter } from "@/lib/characters";
 import { useCustomStore } from "@/lib/custom-store";
@@ -11,6 +11,17 @@ export const Route = createFileRoute("/c/$id")({
 
 function CharacterChat() {
   const { id } = Route.useParams();
+  const play = useRouterState({
+    select: (s) => {
+      const raw = s.location.search;
+      if (typeof raw === "string") return /(?:\?|&)play=(?:1|true)\b/.test(raw);
+      if (raw && typeof raw === "object") {
+        const value = (raw as { play?: unknown }).play;
+        return value === true || value === "1";
+      }
+      return false;
+    },
+  });
   const builtIn = getCharacter(id);
   const hydrated = useCustomStore((s) => s.hydrated);
   const custom = useCustomStore((s) => s.get(id));
@@ -34,5 +45,5 @@ function CharacterChat() {
     );
   }
 
-  return <ChatThread character={character} />;
+  return <ChatThread character={character} startTheater={play} />;
 }

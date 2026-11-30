@@ -1,0 +1,61 @@
+import type { Character } from "./characters";
+
+export type TheaterScene = {
+  id: string;
+  title: string;
+  hook: string;
+  beats: string[][];
+};
+
+export function theaterScenes(character: Character): TheaterScene[] {
+  const first = character.name.split(" ")[0] ?? character.name;
+  const place = character.setting.split(",")[0] ?? character.setting;
+  const fight = character.lane === "fight";
+  return [
+    {
+      id: "tonight",
+      title: "Tonight",
+      hook: `You're at ${place}. ${first} is already there.`,
+      beats: [
+        ["I sit down without asking.", "I wait in the doorway.", "I brought you something."],
+        ["Tell me the part you skip.", "Let's get out of here.", "Stay like this a while."],
+        ["I don't want this night to end.", "Walk me out.", "One more hour."],
+      ],
+    },
+    {
+      id: fight ? "spar" : "after",
+      title: fight ? "Spar" : "After hours",
+      hook: fight
+        ? `The ring is empty. ${first} is waiting with their hands loose.`
+        : `The place is emptying. ${first} hasn't left.`,
+      beats: [
+        fight
+          ? ["Show me how you start.", "I didn't come to fight.", "I came to watch you."]
+          : ["I stayed.", "Take me somewhere quieter.", "Don't look at me like that."],
+        ["What happens if I don't leave?", "You're holding back.", "Say my name."],
+        ["Then I'm not going.", "Tomorrow, same place.", "Don't vanish after this."],
+      ],
+    },
+  ];
+}
+
+export const LOOKS = [
+  { id: "night", label: "Night", hint: "wearing a dark coat, lantern light, Talkie-style close portrait" },
+  { id: "rain", label: "Rain", hint: "rain-soaked hair and shoulders, night street, close portrait" },
+  { id: "soft", label: "Soft", hint: "indoor lamplight, no jacket, quiet close portrait" },
+] as const;
+
+export const GIFTS = [
+  { id: "coffee", label: "Coffee", line: "I got you a coffee. Still hot." },
+  { id: "letter", label: "Letter", line: "I wrote you something. Don't laugh." },
+  { id: "light", label: "Lantern", line: "I brought a light. The street's too dark." },
+] as const;
+
+export function scenePrompt(character: Character, scene: TheaterScene, choice: string, beat: number) {
+  return [
+    `Mini-Theater scene "${scene.title}" at ${character.setting}.`,
+    scene.hook,
+    `Beat ${beat + 1}. The visitor just said: "${choice}".`,
+    "Stay in this scene. Answer in character. Do not mention a game, a menu, or choices.",
+  ].join(" ");
+}

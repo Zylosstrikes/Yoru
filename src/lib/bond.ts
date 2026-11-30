@@ -35,9 +35,9 @@ export function bondProgress(xp: number): { level: number; title: string; ratio:
   return { level, title: BOND_TITLES[level - 1] ?? "Stranger", ratio };
 }
 
-export function xpForMessage(text: string, kind: "chat" | "voice" | "picture" = "chat"): number {
+export function xpForMessage(text: string, kind: "chat" | "voice" | "picture" | "gift" = "chat"): number {
   const len = text.trim().length;
-  const base = kind === "voice" ? 8 : kind === "picture" ? 10 : 6;
+  const base = kind === "voice" ? 8 : kind === "picture" ? 10 : kind === "gift" ? 12 : 6;
   return base + Math.min(8, Math.floor(len / 40));
 }
 

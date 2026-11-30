@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -6,8 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MusicToggle } from "@/components/night-audio";
+import { AppTabs } from "@/components/app-tabs";
+import { playTts } from "@/lib/call-audio";
 import { useCustomStore } from "@/lib/custom-store";
+import { drawLocalPortrait } from "@/lib/drawn-portrait";
 import { characterFromPersona } from "@/lib/persona";
+import { VOICE_OPTIONS } from "@/lib/voice";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/create")({ component: CreateCharacter });
 
@@ -25,6 +30,9 @@ function CreateCharacter() {
   const [greeting, setGreeting] = useState("");
   const [voice, setVoice] = useState("");
   const [bio, setBio] = useState("");
+  const [voiceId, setVoiceId] = useState("eve");
+  const [tag, setTag] = useState("warm");
+  const sampleRef = useRef<AbortController | null>(null);
 
   async function drawPortrait() {
     const ageNum = Number(age);
@@ -33,6 +41,14 @@ function CreateCharacter() {
       return;
     }
     setDrawing(true);
+    const local = await drawLocalPortrait({
+      name: name.trim(),
+      age: ageNum,
+      role: role.trim(),
+      look: look.trim(),
+      setting: setting.trim() || undefined,
+    });
+    if (local) setPortrait(local);
     try {
       const res = await fetch("/api/portrait", {
         method: "POST",
@@ -46,12 +62,15 @@ function CreateCharacter() {
         }),
       });
       const body = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !body.url) {
-        throw new Error(body.error ?? "Couldn't draw that portrait.");
+      if (res.ok && body.url) {
+        setPortrait(body.url);
+        return;
       }
-      setPortrait(body.url);
+      if (!local) throw new Error(body.error ?? "Couldn't draw that portrait.");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't draw that portrait.");
+      if (!local) {
+        toast.error(err instanceof Error ? err.message : "Couldn't draw that portrait.");
+      }
     } finally {
       setDrawing(false);
     }
@@ -79,10 +98,11 @@ function CreateCharacter() {
         role: role.trim(),
         setting: setting.trim(),
         bio: bio.trim(),
-        voice: voice.trim(),
+        voice: [tag, voice.trim()].filter(Boolean).join(". "),
         greeting: greeting.trim(),
       },
       portrait,
+      voiceId,
     );
     const error = add(character);
     if (error) {
@@ -94,7 +114,7 @@ function CreateCharacter() {
   }
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <main className="min-h-dvh bg-background pb-24 text-foreground">
       <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/90 px-2 py-2 backdrop-blur-md">
         <Button variant="ghost" size="icon" asChild className="rounded-full">
           <Link to="/" aria-label="Back to roster">
@@ -131,7 +151,7 @@ function CreateCharacter() {
               />
             </Field>
             <Button type="button" variant="secondary" disabled={drawing} onClick={() => void drawPortrait()}>
-              {drawing ? "Drawing…" : "Draw portrait"}
+              {drawing ? "Drawing…" : portrait ? "Redraw face" : "Draw portrait"}
             </Button>
           </div>
         </div>
@@ -187,6 +207,52 @@ function CreateCharacter() {
           />
         </Field>
 
+        <div>
+          <p className="mb-2 text-sm font-medium">Voice</p>
+          <div className="flex flex-wrap gap-1.5">
+            {VOICE_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => {
+                  setVoiceId(option.id);
+                  sampleRef.current?.abort();
+                  const controller = new AbortController();
+                  sampleRef.current = controller;
+                  void playTts("You made it. Sit down.", option.id, controller.signal);
+                }}
+                className={cn(
+                  "h-9 rounded-full px-3 text-sm font-medium",
+                  voiceId === option.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-secondary text-muted",
+                )}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-medium">Temper</p>
+          <div className="flex flex-wrap gap-1.5">
+            {["warm", "blunt", "quiet", "restless"].map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setTag(item)}
+                className={cn(
+                  "h-9 rounded-full px-3 text-sm font-medium capitalize",
+                  tag === item ? "bg-primary text-primary-foreground" : "bg-secondary text-muted",
+                )}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <Field label="How they talk" htmlFor="voice">
           <Textarea
             id="voice"
@@ -218,6 +284,7 @@ function CreateCharacter() {
           Adults only. Stays on this device. No sexual content.
         </p>
       </form>
+      <AppTabs />
     </main>
   );
 }

@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { picturePrompt } from "@/lib/characters";
-import { PersonaSchema, resolveCharacter } from "@/lib/persona";
+import { normalizePersona, resolveCharacter } from "@/lib/persona";
 
 const PictureRequest = z.object({
-  characterId: z.string().min(1).max(32),
+  characterId: z.string().min(1).max(80),
   hint: z.string().max(200).optional(),
-  persona: PersonaSchema.optional(),
-  portrait: z.string().max(2000).optional(),
+  persona: z.unknown().optional(),
+  portrait: z.string().max(400000).optional(),
 });
 
 export const Route = createFileRoute("/api/picture")({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/picture")({
 
         const character = resolveCharacter(
           parsed.data.characterId,
-          parsed.data.persona,
+          normalizePersona(parsed.data.persona),
           parsed.data.portrait ?? "",
         );
         if (!character) {
@@ -61,6 +61,7 @@ export const Route = createFileRoute("/api/picture")({
               model: "grok-imagine-image",
               prompt,
               n: 1,
+              aspect_ratio: "2:3",
               resolution: "1k",
               response_format: "url",
             }),

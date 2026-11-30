@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Character } from "./characters";
+import { useCreatorStore } from "./creator-store";
 
 const MAX_CUSTOM = 12;
 
@@ -21,7 +22,8 @@ export const useCustomStore = create<CustomState>()(
       setHydrated: (value) => set({ hydrated: value }),
       add: (character) => {
         const current = get().characters;
-        if (current.length >= MAX_CUSTOM) return "That's twelve of yours. Delete one first.";
+        const cap = useCreatorStore.getState().adminId ? 48 : MAX_CUSTOM;
+        if (current.length >= cap) return "That's as many as this account can hold. Delete one first.";
         if (current.some((c) => c.id === character.id)) return "That seat is taken.";
         set({ characters: [character, ...current] });
         return null;

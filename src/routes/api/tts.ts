@@ -3,7 +3,7 @@ import { z } from "zod";
 import { speakable } from "@/lib/voice";
 
 const TtsRequest = z.object({
-  text: z.string().min(1).max(800),
+  text: z.string().min(1).max(1200),
   voiceId: z.string().min(2).max(24).optional(),
 });
 

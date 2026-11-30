@@ -15,10 +15,7 @@ export const Route = createFileRoute("/api/portrait")({
       POST: async ({ request }) => {
         const apiKey = process.env.XAI_API_KEY?.trim();
         if (!apiKey) {
-          return Response.json(
-            { error: "Portraits are unavailable right now." },
-            { status: 503 },
-          );
+          return Response.json({ error: "draw-local" }, { status: 503 });
         }
 
         let json: unknown;
@@ -36,11 +33,11 @@ export const Route = createFileRoute("/api/portrait")({
         const { name, age, role, look, setting } = parsed.data;
         const place = setting ? ` Place: ${setting.replace(/[\r\n]+/g, " ")}.` : "";
         const prompt = [
-          `Cinematic character portrait of ${name}, a ${age}-year-old ${role}.`,
+          `Cinematic vertical character portrait of ${name}, a ${age}-year-old ${role}.`,
           `Look: ${look.replace(/[\r\n]+/g, " ")}.`,
           place,
-          "Three-quarter view from the chest up.",
-          "Painterly anime-adjacent illustration, muted ink and cream, mature adult facial features, mid-twenties or older, no text, no watermark, not chibi, not a teenager.",
+          "Face is the subject: full face visible, both eyes, chest-up, looking into camera, adult mid-twenties or older.",
+          "Talkie-style photorealistic AI companion portrait, cinematic night lighting, living skin texture, no text, no watermark, not anime, not a teenager.",
         ].join(" ");
 
         try {
@@ -50,38 +47,34 @@ export const Route = createFileRoute("/api/portrait")({
               "Content-Type": "application/json",
               Authorization: `Bearer ${apiKey}`,
             },
-            signal: AbortSignal.timeout(20000),
+            signal: AbortSignal.timeout(28000),
             body: JSON.stringify({
               model: "grok-imagine-image",
               prompt,
               n: 1,
+              aspect_ratio: "2:3",
               resolution: "1k",
-              response_format: "url",
+              response_format: "b64_json",
             }),
           });
 
           if (!upstream.ok) {
-            return Response.json(
-              { error: "Couldn't draw that portrait. Try again in a moment." },
-              { status: 502 },
-            );
+            return Response.json({ error: "draw-local" }, { status: 503 });
           }
 
-          const body = (await upstream.json()) as { data?: { url?: string }[] };
-          const url = body.data?.[0]?.url;
-          if (!url) {
-            return Response.json(
-              { error: "Couldn't draw that portrait. Try again in a moment." },
-              { status: 502 },
-            );
+          const body = (await upstream.json()) as {
+            data?: { url?: string; b64_json?: string }[];
+          };
+          const item = body.data?.[0];
+          if (item?.b64_json) {
+            return Response.json({ url: `data:image/jpeg;base64,${item.b64_json}` });
           }
-
-          return Response.json({ url });
+          if (item?.url) {
+            return Response.json({ url: item.url });
+          }
+          return Response.json({ error: "draw-local" }, { status: 503 });
         } catch {
-          return Response.json(
-            { error: "Couldn't draw that portrait. Try again in a moment." },
-            { status: 502 },
-          );
+          return Response.json({ error: "draw-local" }, { status: 503 });
         }
       },
     },

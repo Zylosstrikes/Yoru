@@ -2,13 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import { Mic, PhoneOff } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { LivePortrait } from "@/components/live-portrait";
+import { playTts, pickRecorderMime, callGreeting } from "@/lib/call-audio";
 import type { Character } from "@/lib/characters";
 import { useBondStore } from "@/lib/bond-store";
 import { xpForMessage } from "@/lib/bond";
 import { useChatStore, type ChatMessage } from "@/lib/chat-store";
+import { listenOnce } from "@/lib/listen";
+import { DEFAULT_MODEL, type ChatModelId } from "@/lib/models";
 import { isNightAudioWanted, startNightAudio, stopNightAudio } from "@/lib/night-audio";
-import { personaOf } from "@/lib/persona";
-import { speakable, ttsVoiceFor } from "@/lib/voice";
+import { chatPayload } from "@/lib/chat-request";
+import { localReply } from "@/lib/local-reply";
+import { openingLine, spokenLine, threadAllowsName } from "@/lib/name-hold";
+import { ttsVoiceFor } from "@/lib/voice";
 import { cn } from "@/lib/utils";
 
 type Phase = "ringing" | "idle" | "recording" | "thinking" | "speaking";
@@ -17,59 +23,16 @@ function newId() {
   return crypto.randomUUID();
 }
 
-function pickMime() {
-  const options = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-  return options.find((type) => MediaRecorder.isTypeSupported(type));
-}
-
-async function playTts(text: string, voiceId: string, signal: AbortSignal) {
-  const spoken = speakable(text);
-  if (!spoken) return;
-  const res = await fetch("/api/tts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal,
-    body: JSON.stringify({ text: spoken, voiceId }),
-  });
-  if (!res.ok) throw new Error("Couldn't get a voice just then.");
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  try {
-    await new Promise<void>((resolve, reject) => {
-      const audio = new Audio(url);
-      const finish = () => {
-        audio.pause();
-        audio.removeEventListener("ended", finish);
-        audio.removeEventListener("error", fail);
-        resolve();
-      };
-      const fail = () => {
-        audio.removeEventListener("ended", finish);
-        audio.removeEventListener("error", fail);
-        reject(new Error("Playback failed."));
-      };
-      audio.addEventListener("ended", finish);
-      audio.addEventListener("error", fail);
-      if (signal.aborted) {
-        finish();
-        return;
-      }
-      signal.addEventListener("abort", finish, { once: true });
-      void audio.play().catch(fail);
-    });
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 export function VoiceCall({
   character,
   bondLevel,
+  modelId = DEFAULT_MODEL,
   onClose,
   onSpeaking,
 }: {
   character: Character;
   bondLevel: number;
+  modelId?: ChatModelId;
   onClose: () => void;
   onSpeaking: (value: boolean) => void;
 }) {
@@ -83,13 +46,13 @@ export function VoiceCall({
   const streamRef = useRef<MediaStream | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const holdingRef = useRef(false);
+  const listenRef = useRef<{ stop: () => void; done: Promise<string> } | null>(null);
   const speakRef = useRef(onSpeaking);
   speakRef.current = onSpeaking;
   const voiceId = ttsVoiceFor(character);
-  const extra = character.custom
-    ? { persona: personaOf(character), portrait: character.portrait }
-    : {};
   const firstName = character.name.split(" ")[0] ?? character.name;
+  const mood =
+    phase === "speaking" ? "speak" : phase === "recording" ? "listen" : "idle";
 
   useEffect(() => {
     const resumeMix = isNightAudioWanted();
@@ -98,11 +61,12 @@ export function VoiceCall({
     const controller = new AbortController();
     abortRef.current = controller;
     void (async () => {
+      const line = callGreeting(openingLine(character));
       try {
         setPhase("speaking");
         speakRef.current(true);
-        setCaption(character.greeting);
-        await playTts(character.greeting, voiceId, controller.signal);
+        setCaption(line);
+        await playTts(line, voiceId, controller.signal);
       } catch {
         if (!controller.signal.aborted) {
           toast.error("Couldn't get a voice just then.");
@@ -139,42 +103,55 @@ export function VoiceCall({
     append(character.id, userMsg);
     addXp(character.id, xpForMessage(text, "voice"));
 
-    const history = [...(useChatStore.getState().threads[character.id] ?? [])]
-      .filter((m) => m.content.trim().length > 0)
-      .slice(-12)
-      .map((m) => ({ role: m.role, content: m.content }));
-
     const assistantId = newId();
     append(character.id, { id: assistantId, role: "assistant", content: "" });
 
     const controller = new AbortController();
     abortRef.current = controller;
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({
-        characterId: character.id,
-        messages: history,
-        bondLevel,
-        voice: true,
-        ...extra,
-      }),
-    });
-    if (!res.ok || !res.body) throw new Error("The line went quiet.");
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let acc = "";
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      acc += decoder.decode(value, { stream: true });
-      useChatStore.getState().setAssistantContent(character.id, assistantId, acc);
+    let spoken = "";
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify(
+          chatPayload(character, useChatStore.getState().threads[character.id], {
+            bondLevel,
+            model: modelId,
+            voice: true,
+          }),
+        ),
+      });
+      if (res.ok && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let acc = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          acc += decoder.decode(value, { stream: true });
+          useChatStore.getState().setAssistantContent(
+            character.id,
+            assistantId,
+            spokenLine(acc, character.name, threadAllowsName(useChatStore.getState().threads[character.id] ?? []), true),
+          );
+        }
+        acc += decoder.decode();
+        spoken = spokenLine(
+          acc.trim(),
+          character.name,
+          threadAllowsName(useChatStore.getState().threads[character.id] ?? []),
+        );
+      }
+    } catch {
+      if (controller.signal.aborted) return;
     }
-    acc += decoder.decode();
-    const spoken = acc.trim();
-    if (!spoken) throw new Error("They didn't catch that.");
+    if (!spoken) spoken = localReply(character, text, true);
+    spoken = spokenLine(
+      spoken,
+      character.name,
+      threadAllowsName(useChatStore.getState().threads[character.id] ?? []),
+    );
     useChatStore.getState().setAssistantContent(character.id, assistantId, spoken);
     setCaption(spoken);
     setPhase("speaking");
@@ -183,33 +160,43 @@ export function VoiceCall({
   }
 
   async function finishRecording() {
+    const heard = listenRef.current;
+    listenRef.current = null;
+    heard?.stop();
+    const spoken = (await heard?.done) ?? "";
+
     const rec = recRef.current;
-    if (!rec) {
-      setPhase("idle");
-      setCaption("Hold to talk");
-      return;
+    let blob: Blob | null = null;
+    if (rec) {
+      blob = await new Promise<Blob>((resolve) => {
+        rec.addEventListener(
+          "stop",
+          () => resolve(new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" })),
+          { once: true },
+        );
+        if (rec.state !== "inactive") rec.stop();
+      });
+      recRef.current = null;
     }
-    const blob = await new Promise<Blob>((resolve) => {
-      rec.addEventListener(
-        "stop",
-        () => resolve(new Blob(chunksRef.current, { type: rec.mimeType || "audio/webm" })),
-        { once: true },
-      );
-      if (rec.state !== "inactive") rec.stop();
-    });
-    recRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    if (blob.size < 800) {
+
+    let text = spoken.trim();
+    if (!text && blob && blob.size >= 800) {
+      try {
+        text = await transcribe(blob);
+      } catch {
+        text = "";
+      }
+    }
+    if (!text) {
       setPhase("idle");
       setCaption("Hold to talk");
       return;
     }
     setPhase("thinking");
-    setCaption("Listening…");
+    setCaption(text);
     try {
-      const text = await transcribe(blob);
-      setCaption(text);
       await replyTo(text);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Voice dropped.");
@@ -223,14 +210,18 @@ export function VoiceCall({
   async function holdStart() {
     if (phase !== "idle" || holdingRef.current) return;
     holdingRef.current = true;
+    listenRef.current = listenOnce();
+    setPhase("recording");
+    setCaption("Listening to you");
     try {
+      if (!navigator.mediaDevices?.getUserMedia) return;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!holdingRef.current) {
         stream.getTracks().forEach((t) => t.stop());
         return;
       }
       streamRef.current = stream;
-      const mime = pickMime();
+      const mime = pickRecorderMime();
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
       chunksRef.current = [];
       rec.ondataavailable = (e) => {
@@ -238,11 +229,8 @@ export function VoiceCall({
       };
       recRef.current = rec;
       rec.start();
-      setPhase("recording");
-      setCaption("Listening to you");
     } catch {
-      holdingRef.current = false;
-      toast.error("Mic is blocked. Allow it, or keep typing in chat.");
+      /* browser listen still runs */
     }
   }
 
@@ -256,32 +244,30 @@ export function VoiceCall({
   const busy = phase === "thinking" || phase === "speaking" || phase === "ringing";
 
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-background/80 text-foreground backdrop-blur-md">
-      <img
+    <div className="fixed inset-0 z-40 flex flex-col bg-background/50 text-foreground">
+      <LivePortrait
         src={character.portrait}
-        alt=""
-        className={cn(
-          "pointer-events-none absolute inset-0 size-full object-cover object-top opacity-50",
-          phase === "speaking" && "mood-speak",
-          phase === "recording" && "mood-listen",
-        )}
+        id={character.id}
+        mood={mood}
+        className="pointer-events-none absolute inset-0 size-full object-cover opacity-80"
       />
       <div className="chat-veil pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-lg flex-col px-5 py-6">
         <p className="text-center text-xs font-medium tracking-wide text-muted">{clock}</p>
         <div className="flex flex-1 flex-col items-center justify-center gap-4">
           <div className="call-frame overflow-hidden rounded-xl">
-            <img
+            <LivePortrait
               src={character.portrait}
-              alt=""
-              className="aspect-portrait w-48 object-cover object-top sm:w-56"
+              id={`${character.id}-frame`}
+              mood={mood}
+              className="aspect-portrait w-48 object-cover sm:w-56"
             />
           </div>
           <div className="text-center">
             <h2 className="font-display text-3xl leading-none">{firstName}</h2>
             <p className="mt-1 text-sm text-muted">{character.role}</p>
           </div>
-          <p className="line-clamp-3 max-w-sm text-center text-sm text-pretty">{caption}</p>
+          <p className="line-clamp-6 max-w-sm text-center text-sm text-pretty">{caption}</p>
         </div>
         <div className="composer-pad flex items-center justify-center gap-6">
           <button
@@ -290,6 +276,11 @@ export function VoiceCall({
             aria-label="Hold to talk"
             onPointerDown={(e) => {
               e.preventDefault();
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* ignore */
+              }
               void holdStart();
             }}
             onPointerUp={holdEnd}

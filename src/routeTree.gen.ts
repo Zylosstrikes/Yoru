@@ -10,22 +10,54 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ChatsRouteImport } from './routes/chats'
 import { Route as CreateRouteImport } from './routes/create'
+import { Route as GroupRouteImport } from './routes/group'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as StudioRouteImport } from './routes/studio'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiPictureRouteImport } from './routes/api/picture'
 import { Route as ApiPortraitRouteImport } from './routes/api/portrait'
 import { Route as ApiSttRouteImport } from './routes/api/stt'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as CIdRouteImport } from './routes/c.$id'
+import { Route as GIdsRouteImport } from './routes/g.$ids'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChatsRoute = ChatsRouteImport.update({
+  id: '/chats',
+  path: '/chats',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CreateRoute = CreateRouteImport.update({
   id: '/create',
   path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GroupRoute = GroupRouteImport.update({
+  id: '/group',
+  path: '/group',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StudioRoute = StudioRouteImport.update({
+  id: '/studio',
+  path: '/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -58,80 +90,139 @@ const CIdRoute = CIdRouteImport.update({
   path: '/c/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GIdsRoute = GIdsRouteImport.update({
+  id: '/g/$ids',
+  path: '/g/$ids',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/group': typeof GroupRoute
+  '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/studio': typeof StudioRoute
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
+  '/g/$ids': typeof GIdsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/group': typeof GroupRoute
+  '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/studio': typeof StudioRoute
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
+  '/g/$ids': typeof GIdsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/chats': typeof ChatsRoute
   '/create': typeof CreateRoute
+  '/group': typeof GroupRoute
+  '/login': typeof LoginRoute
+  '/me': typeof MeRoute
+  '/studio': typeof StudioRoute
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
+  '/g/$ids': typeof GIdsRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/chats'
     | '/create'
+    | '/group'
+    | '/login'
+    | '/me'
+    | '/studio'
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
+    | '/g/$ids'
+    | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/chats'
     | '/create'
+    | '/group'
+    | '/login'
+    | '/me'
+    | '/studio'
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
+    | '/g/$ids'
+    | '/api/auth/$'
   id:
     | '__root__'
     | '/'
+    | '/chats'
     | '/create'
+    | '/group'
+    | '/login'
+    | '/me'
+    | '/studio'
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
+    | '/g/$ids'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ChatsRoute: typeof ChatsRoute
   CreateRoute: typeof CreateRoute
+  GroupRoute: typeof GroupRoute
+  LoginRoute: typeof LoginRoute
+  MeRoute: typeof MeRoute
+  StudioRoute: typeof StudioRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiPictureRoute: typeof ApiPictureRoute
   ApiPortraitRoute: typeof ApiPortraitRoute
   ApiSttRoute: typeof ApiSttRoute
   ApiTtsRoute: typeof ApiTtsRoute
   CIdRoute: typeof CIdRoute
+  GIdsRoute: typeof GIdsRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -143,11 +234,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/chats': {
+      id: '/chats'
+      path: '/chats'
+      fullPath: '/chats'
+      preLoaderRoute: typeof ChatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/create': {
       id: '/create'
       path: '/create'
       fullPath: '/create'
       preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/group': {
+      id: '/group'
+      path: '/group'
+      fullPath: '/group'
+      preLoaderRoute: typeof GroupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/studio': {
+      id: '/studio'
+      path: '/studio'
+      fullPath: '/studio'
+      preLoaderRoute: typeof StudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -192,18 +318,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/g/$ids': {
+      id: '/g/$ids'
+      path: '/g/$ids'
+      fullPath: '/g/$ids'
+      preLoaderRoute: typeof GIdsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ChatsRoute: ChatsRoute,
   CreateRoute: CreateRoute,
+  GroupRoute: GroupRoute,
+  LoginRoute: LoginRoute,
+  MeRoute: MeRoute,
+  StudioRoute: StudioRoute,
   ApiChatRoute: ApiChatRoute,
   ApiPictureRoute: ApiPictureRoute,
   ApiPortraitRoute: ApiPortraitRoute,
   ApiSttRoute: ApiSttRoute,
   ApiTtsRoute: ApiTtsRoute,
   CIdRoute: CIdRoute,
+  GIdsRoute: GIdsRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

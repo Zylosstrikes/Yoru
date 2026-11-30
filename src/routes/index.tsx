@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Plus, Search, Shuffle } from "lucide-react";
+import { AuthSlot } from "@/components/auth-slot";
+import { AppTabs } from "@/components/app-tabs";
 import { CharacterCard } from "@/components/character-card";
 import { DustField } from "@/components/dust-field";
 import { DiscoverFeed } from "@/components/home-feed";
@@ -9,7 +11,22 @@ import { Input } from "@/components/ui/input";
 import { CHARACTERS, FILTERS, searchCharacters } from "@/lib/characters";
 import { buildHomeFeed, readShuffleSeed, shuffleList, writeShuffleSeed } from "@/lib/home-feed";
 import { useCustomStore } from "@/lib/custom-store";
+import { useFavStore } from "@/lib/fav-store";
 import { cn } from "@/lib/utils";
+
+const CHIP_TONE: Record<string, { on: string; off: string }> = {
+  all: { on: "bg-blush text-blush-foreground", off: "bg-blush/15 text-blush" },
+  mine: { on: "bg-lilac text-lilac-foreground", off: "bg-lilac/15 text-lilac" },
+  liked: { on: "bg-blush text-blush-foreground", off: "bg-blush/15 text-blush" },
+  fight: { on: "bg-honey text-honey-foreground", off: "bg-honey/15 text-honey" },
+  lounge: { on: "bg-aqua text-aqua-foreground", off: "bg-aqua/18 text-aqua" },
+  hunter: { on: "bg-sky text-sky-foreground", off: "bg-sky/18 text-sky" },
+  hero: { on: "bg-honey text-honey-foreground", off: "bg-honey/15 text-honey" },
+  city: { on: "bg-lilac text-lilac-foreground", off: "bg-lilac/15 text-lilac" },
+  sea: { on: "bg-aqua text-aqua-foreground", off: "bg-aqua/18 text-aqua" },
+  magic: { on: "bg-lilac text-lilac-foreground", off: "bg-lilac/15 text-lilac" },
+  work: { on: "bg-honey text-honey-foreground", off: "bg-honey/15 text-honey" },
+};
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -19,9 +36,16 @@ function Home() {
   const [seed, setSeed] = useState(1);
   const [showAll, setShowAll] = useState(false);
   const custom = useCustomStore((s) => s.characters);
-  const pool = filter === "mine" ? custom : [...custom, ...CHARACTERS];
+  const liked = useFavStore((s) => s.ids);
+  const roster = [...custom, ...CHARACTERS];
+  const pool =
+    filter === "mine"
+      ? custom
+      : filter === "liked"
+        ? roster.filter((character) => liked.includes(character.id))
+        : roster;
   const results = useMemo(
-    () => searchCharacters(query, filter, pool),
+    () => searchCharacters(query, filter === "liked" || filter === "mine" ? "all" : filter, pool),
     [query, filter, pool],
   );
   const browsing = query.trim().length === 0 && filter === "all" && !showAll;
@@ -33,12 +57,14 @@ function Home() {
   }, []);
 
   return (
-    <main className="relative min-h-dvh overflow-x-hidden bg-background text-foreground">
+    <main className="relative min-h-dvh overflow-x-hidden bg-background pb-24 text-foreground">
       <DustField />
       <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-1">
-            <h1 className="font-display text-2xl leading-none tracking-tight">Yoru</h1>
+            <h1 className="font-display text-2xl leading-none tracking-tight">
+              <span className="text-blush">Lantern</span> Yoru
+            </h1>
             <div className="ml-auto flex items-center gap-1">
               <MusicToggle />
               <button
@@ -48,17 +74,18 @@ function Home() {
                   setShowAll(false);
                   setSeed(writeShuffleSeed());
                 }}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-aqua/20 text-aqua transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
               >
                 <Shuffle className="size-4" />
               </button>
               <Link
                 to="/create"
                 aria-label="Create character"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-blush text-blush-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
               >
                 <Plus className="size-5" />
               </Link>
+              <AuthSlot />
             </div>
           </div>
           <div className="relative">
@@ -94,8 +121,8 @@ function Home() {
                     className={cn(
                       "h-10 rounded-full px-3.5 text-sm font-medium transition-[background-color,color] duration-[var(--motion-quick)] ease-[var(--ease-out)]",
                       active
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-muted hover:text-foreground",
+                        ? (CHIP_TONE[chip.id]?.on ?? "bg-blush text-blush-foreground")
+                        : (CHIP_TONE[chip.id]?.off ?? "bg-secondary text-muted"),
                     )}
                   >
                     {chip.label}
@@ -115,7 +142,7 @@ function Home() {
               <button
                 type="button"
                 onClick={() => setShowAll(true)}
-                className="h-11 rounded-full bg-secondary px-5 text-sm font-medium text-foreground"
+                className="h-11 rounded-full bg-lilac/20 px-5 text-sm font-medium text-lilac"
               >
                 Show everyone
               </button>
@@ -126,7 +153,9 @@ function Home() {
             <p className="text-muted">
               {filter === "mine"
                 ? "No one of yours yet."
-                : "No one by that name is awake."}
+                : filter === "liked"
+                  ? "No one saved yet."
+                  : "No one by that name is awake."}
             </p>
             {filter === "mine" ? (
               <Link to="/create" className="mt-4 inline-block text-sm text-foreground underline-offset-4 hover:underline">
@@ -150,6 +179,7 @@ function Home() {
           Original adults. Make your own. Ask for a picture. Threads stay here.
         </p>
       </div>
+      <AppTabs />
     </main>
   );
 }
