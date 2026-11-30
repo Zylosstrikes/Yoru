@@ -18,7 +18,7 @@ export function AppTabs() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-blush/25 bg-background/92 backdrop-blur-md">
-      <div className="composer-pad mx-auto grid max-w-lg grid-cols-4 pt-1">
+      <div className="tv-tabs composer-pad mx-auto grid max-w-lg grid-cols-4 pt-1">
         {TABS.map((tab) => {
           const active =
             tab.to === "/"

@@ -472,7 +472,7 @@ export function ChatThread({
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col text-foreground">
+    <div className="relative flex min-h-dvh flex-col overflow-x-hidden text-foreground">
       <LivePortrait
         src={portrait}
         id={character.id}
@@ -488,7 +488,7 @@ export function ChatThread({
           </Link>
         </Button>
         {prev ? (
-          <Button variant="ghost" size="icon" asChild className="shrink-0 rounded-full bg-background/20">
+          <Button variant="ghost" size="icon" asChild className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex">
             <Link to="/c/$id" params={{ id: prev.id }} aria-label="Previous character">
               <ChevronLeft />
             </Link>
@@ -515,7 +515,7 @@ export function ChatThread({
           <Heart className={cn("size-4", saved && "fill-current")} />
         </Button>
         {next ? (
-          <Button variant="ghost" size="icon" asChild className="shrink-0 rounded-full bg-background/20">
+          <Button variant="ghost" size="icon" asChild className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex">
             <Link to="/c/$id" params={{ id: next.id }} aria-label="Next character">
               <ChevronRight />
             </Link>
@@ -527,7 +527,7 @@ export function ChatThread({
               type="button"
               variant="ghost"
               size="icon"
-              className="shrink-0 rounded-full bg-background/20"
+              className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex"
               aria-label="Video call"
               disabled={pending}
               onClick={() => {
@@ -549,7 +549,7 @@ export function ChatThread({
               type="button"
               variant="ghost"
               size="icon"
-              className="shrink-0 rounded-full bg-background/20"
+              className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex"
               aria-label="Voice call"
               disabled={pending}
               onClick={() => setCallMode("voice")}
@@ -572,7 +572,7 @@ export function ChatThread({
             <MoreHorizontal />
           </Button>
           {menuOpen ? (
-            <div className="fixed top-16 right-3 z-30 w-72 rounded-lg bg-card py-1 shadow-[var(--shadow-border)]">
+            <div className="fixed top-16 right-3 z-30 max-h-[70dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-lg bg-card py-1 shadow-[var(--shadow-border)]">
               <p className="px-3 pt-2 pb-1 text-xs text-muted">Chat model</p>
               <button
                 type="button"
@@ -592,6 +592,36 @@ export function ChatThread({
                 <span className="px-1 text-sm">Music</span>
                 <MusicToggle />
               </div>
+              <button
+                type="button"
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary sm:hidden"
+                aria-label="Video call"
+                disabled={pending}
+                onClick={() => {
+                  setMenuOpen(false);
+                  void (async () => {
+                    const stream = await requestCamera();
+                    setVideoStream(stream);
+                    setCallMode("video");
+                  })();
+                }}
+              >
+                <Video className="size-4" />
+                Video call
+              </button>
+              <button
+                type="button"
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary sm:hidden"
+                aria-label="Voice call"
+                disabled={pending}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setCallMode("voice");
+                }}
+              >
+                <Phone className="size-4" />
+                Voice call
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -750,7 +780,7 @@ export function ChatThread({
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col px-3 pb-3 pt-2">
+      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col px-3 pb-3 pt-2 xl:max-w-3xl">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="flex flex-1 flex-col justify-end overflow-y-auto pt-24">
             <div className="flex flex-col justify-end gap-2.5 pb-3">
@@ -838,7 +868,7 @@ export function ChatThread({
                 onBlur={() => setFocused(false)}
                 onKeyDown={onKeyDown}
                 disabled={pending}
-                className="max-h-40 min-h-11 rounded-none border-0 bg-transparent px-1 py-2.5 shadow-none focus-visible:ring-0"
+                className="max-h-40 min-h-11 min-w-0 flex-1 rounded-none border-0 bg-transparent px-1 py-2.5 shadow-none focus-visible:ring-0"
                 aria-label="Message"
               />
               <Button

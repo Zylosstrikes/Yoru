@@ -52,7 +52,7 @@ export function CharacterProfile({
           </Link>
         </Button>
       </div>
-      <div className="relative z-10 mt-auto flex flex-col gap-4 px-5 pb-10 pt-8">
+      <div className="relative z-10 mt-auto flex w-full max-w-3xl flex-col gap-4 px-5 pb-10 pt-8 lg:mx-auto lg:px-10 lg:pb-16">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-5xl leading-none">{first}</h1>

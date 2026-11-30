@@ -61,8 +61,8 @@ function Home() {
       <DustField />
       <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-1">
-            <h1 className="font-display text-2xl leading-none tracking-tight">
+          <div className="flex items-center gap-2">
+            <h1 className="min-w-0 flex-1 truncate font-display text-xl leading-none tracking-tight sm:text-2xl">
               <span className="text-blush">Lantern</span> Yoru
             </h1>
             <div className="ml-auto flex items-center gap-1">
@@ -168,7 +168,7 @@ function Home() {
             <p className="mb-4 text-sm text-muted">
               {`${shuffledResults.length} ${shuffledResults.length === 1 ? "character" : "characters"}`}
             </p>
-            <div className="character-grid grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+            <div className="character-grid grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {shuffledResults.map((character) => (
                 <CharacterCard key={character.id} character={character} />
               ))}

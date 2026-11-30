@@ -63,6 +63,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
   body {
     min-height: 100dvh;
     background-color: var(--color-background);
@@ -189,6 +194,31 @@
 .talk-cta {
   background: linear-gradient(105deg, var(--color-blush), var(--color-lilac));
   color: #fff8fb;
+}
+
+@media (min-width: 1400px) {
+  .tv-tabs {
+    max-width: 48rem;
+  }
+
+  .tv-tabs a {
+    font-size: 1rem;
+    padding-top: 0.7rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .tv-tabs svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  a:focus-visible,
+  button:focus-visible {
+    outline: 3px solid var(--color-blush);
+    outline-offset: 3px;
+  }
 }
 
 .chat-line {
