@@ -40,6 +40,7 @@ export const Route = createRootRoute({
   component: () => (
     <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: "(function(){function fix(){var links=document.querySelectorAll('link[rel=stylesheet]');for(var i=0;i<links.length;i++){var l=links[i];var href=l.getAttribute('href')||'';if(href.indexOf('/assets/styles-')===-1)continue;(function(link){fetch(link.href,{method:'HEAD'}).then(function(r){if(r.ok)return;var s=document.querySelector('script[src*=\"/assets/index-\"]');if(!s)return;return fetch(s.src).then(function(x){return x.text()}).then(function(t){var m=t.match(/\\/assets\\/styles-[A-Za-z0-9_-]+\\.css/);if(m)link.href=m[0];});}).catch(function(){});})(l);}document.querySelectorAll('link[rel=manifest][href*=\"__grok\"]').forEach(function(n){n.remove();});}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fix);else fix();})();" }} />
         <HeadContent />
       </head>
       <body className="bg-background text-foreground">
