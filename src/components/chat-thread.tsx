@@ -712,7 +712,7 @@ export function ChatThread({
               </button>
               <p className="px-3 pt-2 pb-1 text-xs text-muted">Look</p>
               <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
-                {[...LOOKS, ...packLooks()].map((look) => (
+                {[...LOOKS, ...packLooks(character.id.length)].map((look) => (
                   <button
                     key={look.id}
                     type="button"
@@ -729,7 +729,7 @@ export function ChatThread({
               </div>
               <p className="px-3 pt-1 pb-1 text-xs text-muted">Gift</p>
               <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
-                {[...GIFTS, ...packGifts()].map((gift) => (
+                {[...GIFTS, ...packGifts(character.id.length)].map((gift) => (
                   <button
                     key={gift.id}
                     type="button"

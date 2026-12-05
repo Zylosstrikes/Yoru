@@ -11,7 +11,7 @@ import { useFavStore } from "@/lib/fav-store";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSoulStore } from "@/lib/soul-store";
 import { useWalletStore } from "@/lib/wallet-store";
-import { UPDATE_COUNT, YORU_UPDATES } from "@/lib/pack1000";
+import { UPDATE_COUNT, searchUpdates } from "@/lib/pack1000";
 import { useCreatorStore } from "@/lib/creator-store";
 
 export const Route = createFileRoute("/me")({ component: MePage });
@@ -27,18 +27,7 @@ function MePage() {
   const adminId = useCreatorStore((s) => s.adminId);
   const admin = Boolean(user && adminId === user.id);
   const [updateQuery, setUpdateQuery] = useState("");
-  const updateHits = useMemo(() => {
-    const needle = updateQuery.trim().toLowerCase();
-    const list = needle
-      ? YORU_UPDATES.filter(
-          (row) =>
-            row.area.includes(needle) ||
-            row.title.toLowerCase().includes(needle) ||
-            row.line.toLowerCase().includes(needle),
-        )
-      : YORU_UPDATES;
-    return list.slice(0, 30);
-  }, [updateQuery]);
+  const updateHits = useMemo(() => searchUpdates(updateQuery, 30), [updateQuery]);
   const liked = ids
     .map((id) => custom.find((c) => c.id === id) ?? CHARACTERS.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
@@ -68,7 +57,7 @@ function MePage() {
         <section className="rounded-xl bg-lilac/15 px-4 py-4">
           <p className="text-xs font-medium tracking-wide text-lilac">{UPDATE_COUNT.toLocaleString()} updates</p>
           <p className="mt-1 text-sm text-muted">
-            In chat, gifts, looks, moments, and late scenes. Search the list.
+            One million lines in chat, gifts, looks, moments, and scenes. Search a place, a mood, or a number.
           </p>
           <input
             value={updateQuery}

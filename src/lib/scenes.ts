@@ -1,5 +1,5 @@
 import type { Character } from "./characters";
-import { pickUpdate, updatesFor } from "./pack1000";
+import { pickUpdate, windowUpdates } from "./pack1000";
 
 export type TheaterScene = {
   id: string;
@@ -62,16 +62,16 @@ export const GIFTS = [
   { id: "light", label: "Lantern", line: "I brought a light. The street's too dark." },
 ] as const;
 
-export function packGifts() {
-  return updatesFor("gift").map((row) => ({
+export function packGifts(seed = 1) {
+  return windowUpdates("gift", seed, 24).map((row) => ({
     id: `gift-${row.id}`,
     label: row.label ?? row.title,
     line: row.line,
   }));
 }
 
-export function packLooks() {
-  return updatesFor("look").map((row) => ({
+export function packLooks(seed = 1) {
+  return windowUpdates("look", seed, 24).map((row) => ({
     id: `look-${row.id}`,
     label: row.label ?? row.title,
     hint: row.line,
