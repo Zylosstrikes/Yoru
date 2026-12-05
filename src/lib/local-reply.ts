@@ -1,5 +1,6 @@
 import type { Character } from "./characters";
 import { askedForName, withholdName } from "./name-hold";
+import { pickUpdate } from "./pack1000";
 
 function hash(text: string) {
   let h = 0;
@@ -99,15 +100,16 @@ export function localReply(character: Character, lastUser: string, voice = false
     `I could stop talking. I won't.`,
   ];
 
+  const extraLine = pickUpdate("chat", seed).line;
   const a = openers[seed % openers.length] ?? openers[0]!;
   const b = middles[(seed >> 3) % middles.length] ?? middles[0]!;
   const c = extra[(seed >> 5) % extra.length] ?? extra[0]!;
   const d = tails[(seed >> 7) % tails.length] ?? tails[0]!;
 
   if (voice) {
-    const spoken = `${a} ${b} ${d}`.replace(/\s+/g, " ").trim();
+    const spoken = `${a} ${b} ${extraLine} ${d}`.replace(/\s+/g, " ").trim();
     return askedForName(you) ? spoken : withholdName(spoken, character.name);
   }
-  const written = `${a} ${b} ${c} ${d}`.replace(/\s+/g, " ").trim();
+  const written = `${a} ${b} ${c} ${extraLine} ${d}`.replace(/\s+/g, " ").trim();
   return askedForName(you) ? written : withholdName(written, character.name);
 }

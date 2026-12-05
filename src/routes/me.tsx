@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AppTabs } from "@/components/app-tabs";
 import { CharacterCard } from "@/components/character-card";
@@ -10,6 +11,7 @@ import { useFavStore } from "@/lib/fav-store";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { useSoulStore } from "@/lib/soul-store";
 import { useWalletStore } from "@/lib/wallet-store";
+import { UPDATE_COUNT, YORU_UPDATES } from "@/lib/pack1000";
 import { useCreatorStore } from "@/lib/creator-store";
 
 export const Route = createFileRoute("/me")({ component: MePage });
@@ -24,6 +26,19 @@ function MePage() {
   const cards = useSoulStore((s) => s.cards);
   const adminId = useCreatorStore((s) => s.adminId);
   const admin = Boolean(user && adminId === user.id);
+  const [updateQuery, setUpdateQuery] = useState("");
+  const updateHits = useMemo(() => {
+    const needle = updateQuery.trim().toLowerCase();
+    const list = needle
+      ? YORU_UPDATES.filter(
+          (row) =>
+            row.area.includes(needle) ||
+            row.title.toLowerCase().includes(needle) ||
+            row.line.toLowerCase().includes(needle),
+        )
+      : YORU_UPDATES;
+    return list.slice(0, 30);
+  }, [updateQuery]);
   const liked = ids
     .map((id) => custom.find((c) => c.id === id) ?? CHARACTERS.find((c) => c.id === id))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
@@ -42,7 +57,7 @@ function MePage() {
   }));
 
   return (
-    <main className="min-h-dvh bg-background pb-24 text-foreground">
+    <main className="min-h-dvh bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md">
         <h1 className="font-display text-2xl">Me</h1>
         <div className="ml-auto">
@@ -50,6 +65,27 @@ function MePage() {
         </div>
       </header>
       <div className="mx-auto flex max-w-lg flex-col gap-8 px-4 py-6">
+        <section className="rounded-xl bg-lilac/15 px-4 py-4">
+          <p className="text-xs font-medium tracking-wide text-lilac">{UPDATE_COUNT.toLocaleString()} updates</p>
+          <p className="mt-1 text-sm text-muted">
+            In chat, gifts, looks, moments, and late scenes. Search the list.
+          </p>
+          <input
+            value={updateQuery}
+            onChange={(e) => setUpdateQuery(e.target.value)}
+            placeholder="Search updates"
+            aria-label="Search updates"
+            className="mt-3 h-11 w-full rounded-lg bg-background px-3 text-sm"
+          />
+          <ul className="mt-3 max-h-52 space-y-2 overflow-y-auto">
+            {updateHits.map((row) => (
+              <li key={row.id} className="text-sm">
+                <span className="text-xs text-lilac">{row.area}</span>
+                <p className="text-pretty">{row.line}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section className="rounded-xl bg-blush/15 px-4 py-4">
           {isPending ? (
             <div className="h-16 rounded-lg bg-background/40" aria-hidden="true" />

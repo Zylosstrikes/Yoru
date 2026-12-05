@@ -114,7 +114,7 @@ function CreateCharacter() {
   }
 
   return (
-    <main className="min-h-dvh bg-background pb-24 text-foreground">
+    <main className="min-h-dvh bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background/90 px-2 py-2 backdrop-blur-md">
         <Button variant="ghost" size="icon" asChild className="rounded-full">
           <Link to="/" aria-label="Back to roster">

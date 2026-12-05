@@ -23,7 +23,7 @@ function StudioPage() {
   const [playing, setPlaying] = useState<Playing>(null);
 
   return (
-    <main className="min-h-dvh bg-background pb-24 text-foreground">
+    <main className="min-h-dvh bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md">
         <h1 className="font-display text-2xl">Studio</h1>
         <p className="text-sm text-muted">Clips, movies, and songs they made for the night.</p>

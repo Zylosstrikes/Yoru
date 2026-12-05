@@ -28,7 +28,7 @@ function ChatsPage() {
     .sort((a, b) => b.at - a.at);
 
   return (
-    <main className="min-h-dvh bg-background pb-24 text-foreground">
+    <main className="min-h-dvh bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md">
         <h1 className="font-display text-2xl">Chats</h1>
         <Link to="/group" className="text-sm underline-offset-4 hover:underline">

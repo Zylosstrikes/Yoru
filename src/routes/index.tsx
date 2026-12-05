@@ -12,6 +12,7 @@ import { CHARACTERS, FILTERS, searchCharacters } from "@/lib/characters";
 import { buildHomeFeed, readShuffleSeed, shuffleList, writeShuffleSeed } from "@/lib/home-feed";
 import { useCustomStore } from "@/lib/custom-store";
 import { useFavStore } from "@/lib/fav-store";
+import { pickUpdate } from "@/lib/pack1000";
 import { cn } from "@/lib/utils";
 
 const CHIP_TONE: Record<string, { on: string; off: string }> = {
@@ -57,7 +58,7 @@ function Home() {
   }, []);
 
   return (
-    <main className="relative min-h-dvh overflow-x-hidden bg-background pb-24 text-foreground">
+    <main className="relative min-h-dvh overflow-x-hidden bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <DustField />
       <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
@@ -150,13 +151,7 @@ function Home() {
           </>
         ) : shuffledResults.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-muted">
-              {filter === "mine"
-                ? "No one of yours yet."
-                : filter === "liked"
-                  ? "No one saved yet."
-                  : "No one by that name is awake."}
-            </p>
+            <p className="text-muted">{pickUpdate("copy", query.length + filter.length).line}</p>
             {filter === "mine" ? (
               <Link to="/create" className="mt-4 inline-block text-sm text-foreground underline-offset-4 hover:underline">
                 Make one

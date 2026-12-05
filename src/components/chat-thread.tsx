@@ -40,7 +40,7 @@ import { openingLine, spokenLine, threadAllowsName } from "@/lib/name-hold";
 import { usePrefsStore } from "@/lib/prefs-store";
 import { listenOnce } from "@/lib/listen";
 import { neighborsOf } from "@/lib/roster";
-import { GIFTS, LOOKS } from "@/lib/scenes";
+import { GIFTS, LOOKS, packGifts, packLooks } from "@/lib/scenes";
 import { useSoulStore } from "@/lib/soul-store";
 import { makeClip, makeMovie, makeSong, wantsClip, wantsMovie, wantsSong, type ClipScript, type MovieScript, type SongScript } from "@/lib/studio";
 import { suggestReplies } from "@/lib/their-phone";
@@ -711,8 +711,8 @@ export function ChatThread({
                 Tip
               </button>
               <p className="px-3 pt-2 pb-1 text-xs text-muted">Look</p>
-              <div className="flex flex-wrap gap-1 px-3 pb-2">
-                {LOOKS.map((look) => (
+              <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
+                {[...LOOKS, ...packLooks()].map((look) => (
                   <button
                     key={look.id}
                     type="button"
@@ -721,15 +721,15 @@ export function ChatThread({
                       setMenuOpen(false);
                       void requestPicture(`Show me you in ${look.label.toLowerCase()} light.`, look.hint);
                     }}
-                    className="h-8 rounded-full bg-secondary px-3 text-xs font-medium disabled:opacity-40"
+                    className="h-8 shrink-0 rounded-full bg-secondary px-3 text-xs font-medium disabled:opacity-40"
                   >
                     {look.label}
                   </button>
                 ))}
               </div>
               <p className="px-3 pt-1 pb-1 text-xs text-muted">Gift</p>
-              <div className="flex flex-wrap gap-1 px-3 pb-2">
-                {GIFTS.map((gift) => (
+              <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
+                {[...GIFTS, ...packGifts()].map((gift) => (
                   <button
                     key={gift.id}
                     type="button"
@@ -738,7 +738,7 @@ export function ChatThread({
                       setMenuOpen(false);
                       void send(gift.line, { gift: true });
                     }}
-                    className="h-8 rounded-full bg-secondary px-3 text-xs font-medium disabled:opacity-40"
+                    className="h-8 shrink-0 rounded-full bg-secondary px-3 text-xs font-medium disabled:opacity-40"
                   >
                     {gift.label}
                   </button>
