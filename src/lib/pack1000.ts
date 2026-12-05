@@ -1,4 +1,4 @@
-/* One million lantern updates, built from small word lists so the app stays light. */
+/* A hundred billion lantern updates, built from small word lists so the app stays light. */
 export type UpdateArea = "chat" | "scene" | "gift" | "look" | "moment" | "copy";
 
 export type YoruUpdate = {
@@ -9,7 +9,7 @@ export type YoruUpdate = {
   label?: string;
 };
 
-export const UPDATE_COUNT = 1000000;
+export const UPDATE_COUNT = 100000000000;
 
 const PLACES = ["north pier","north alley","north roof","north stair","north gate","north dock","north hall","north room","north bridge","north market","south pier","south alley","south roof","south stair","south gate","south dock","south hall","south room","south bridge","south market","east pier","east alley","east roof","east stair","east gate","east dock","east hall","east room","east bridge","east market","west pier","west alley","west roof","west stair","west gate","west dock","west hall","west room","west bridge","west market","old pier","old alley","old roof","old stair","old gate","old dock","old hall","old room","old bridge","old market","new pier","new alley","new roof","new stair","new gate","new dock","new hall","new room","new bridge","new market","red pier","red alley","red roof","red stair","red gate","red dock","red hall","red room","red bridge","red market","blue pier","blue alley","blue roof","blue stair","blue gate","blue dock","blue hall","blue room","blue bridge","blue market","quiet pier","quiet alley","quiet roof","quiet stair","quiet gate","quiet dock","quiet hall","quiet room","quiet bridge","quiet market","last pier","last alley","last roof","last stair","last gate","last dock","last hall","last room","last bridge","last market"] as const;
 const ASKS = ["Say the part you skipped","Say what you wanted","Say the true version","Say the quiet part","Say what changed","Say why you stayed","Say what you're holding","Say the thing you almost said","Tell me the part you skipped","Tell me what you wanted","Tell me the true version","Tell me the quiet part","Tell me what changed","Tell me why you stayed","Tell me what you're holding","Tell me the thing you almost said","Give me the part you skipped","Give me what you wanted","Give me the true version","Give me the quiet part","Give me what changed","Give me why you stayed","Give me what you're holding","Give me the thing you almost said","Show me the part you skipped","Show me what you wanted","Show me the true version","Show me the quiet part","Show me what changed","Show me why you stayed","Show me what you're holding","Show me the thing you almost said","Repeat the part you skipped","Repeat what you wanted","Repeat the true version","Repeat the quiet part","Repeat what changed","Repeat why you stayed","Repeat what you're holding","Repeat the thing you almost said","Hold the part you skipped","Hold what you wanted","Hold the true version","Hold the quiet part","Hold what changed","Hold why you stayed","Hold what you're holding","Hold the thing you almost said","Keep the part you skipped","Keep what you wanted","Keep the true version","Keep the quiet part","Keep what changed","Keep why you stayed","Keep what you're holding","Keep the thing you almost said","Name the part you skipped","Name what you wanted","Name the true version","Name the quiet part","Name what changed","Name why you stayed","Name what you're holding","Name the thing you almost said","Leave the part you skipped","Leave what you wanted","Leave the true version","Leave the quiet part","Leave what changed","Leave why you stayed","Leave what you're holding","Leave the thing you almost said","Try the part you skipped","Try what you wanted","Try the true version","Try the quiet part","Try what changed","Try why you stayed","Try what you're holding","Try the thing you almost said"] as const;
@@ -21,12 +21,12 @@ const LIGHTS = ["blue hour","blue lamp","blue neon","blue glow","amber hour","am
 const MARKS = ["the first bell","the last bell","half past quiet","a quarter to close","the late whistle","the second rain","lights-out","the empty hour","just after midnight","the long minute","the soft chime","the far horn","the kitchen close","the last call","the low tide","the high tide","the window frost","the door click","the train fade","the market shut","the lamp trim","the stair creak","the roof drip","the hall hush","the gate lock","the dock bell","the room dim","the bridge wind","the alley drip","the pier dark"] as const;
 const COPIES = ["Original nights. Make someone. Stay in the thread.","No one by that name is up. Try another word.","You have not saved anyone yet.","You have not made anyone yet.","Shuffle the street if the row feels familiar.","Ask for a picture. The light will change.","A gift is just a way to start the next line.","Looks are lighting, not a costume change.","Moments are where they were before you arrived.","Chats stay on this phone until you sign in.","The bottom bar stays off the last card.","Search a place, a mood, or a number."] as const;
 
-const CHAT = 400000;
-const SCENE = 150000;
-const GIFT = 100000;
-const LOOK = 80000;
-const MOMENT = 150000;
-const COPY = 120000;
+const CHAT = 40000000000;
+const SCENE = 15000000000;
+const GIFT = 10000000000;
+const LOOK = 8000000000;
+const MOMENT = 15000000000;
+const COPY = 12000000000;
 
 function word<T extends readonly string[]>(list: T, index: number): string {
   return list[index] ?? list[0]!;
@@ -40,7 +40,7 @@ function chatAt(local: number): YoruUpdate {
     id: local + 1,
     area: "chat",
     title: place,
-    line: `${ask}. We're still at the ${place}. ${stay}.`,
+    line: `${ask}. We're still at the ${place}. ${stay}. Night ${local + 1}.`,
   };
 }
 
@@ -52,7 +52,7 @@ function sceneAt(local: number): YoruUpdate {
     id: CHAT + local + 1,
     area: "scene",
     title: place,
-    line: `The air at the ${place} is ${mood}, around ${mark}.`,
+    line: `The air at the ${place} is ${mood}, around ${mark}. Night ${CHAT + local + 1}.`,
   };
 }
 
@@ -66,7 +66,7 @@ function giftAt(local: number): YoruUpdate {
     area: "gift",
     title: label,
     label,
-    line: `${verb} a ${object} from the ${place}. It's for you.`,
+    line: `${verb} a ${object} from the ${place}. It's for you. Night ${CHAT + SCENE + local + 1}.`,
   };
 }
 
@@ -80,7 +80,7 @@ function lookAt(local: number): YoruUpdate {
     area: "look",
     title: label,
     label,
-    line: `${light} light, ${mood} mood, waiting at the ${place}`,
+    line: `${light} light, ${mood} mood, waiting at the ${place}. Night ${CHAT + SCENE + GIFT + local + 1}.`,
   };
 }
 
@@ -93,7 +93,7 @@ function momentAt(local: number): YoruUpdate {
     id: CHAT + SCENE + GIFT + LOOK + local + 1,
     area: "moment",
     title: place,
-    line: `${nice} at the ${place}, still holding a ${object}.`,
+    line: `${nice} at the ${place}, still holding a ${object}. Night ${CHAT + SCENE + GIFT + LOOK + local + 1}.`,
   };
 }
 
@@ -105,7 +105,7 @@ function copyAt(local: number): YoruUpdate {
     id: CHAT + SCENE + GIFT + LOOK + MOMENT + local + 1,
     area: "copy",
     title: place,
-    line: `${copy} Tonight at the ${place} the mood is ${mood}.`,
+    line: `${copy} Tonight at the ${place} the mood is ${mood}. Night ${CHAT + SCENE + GIFT + LOOK + MOMENT + local + 1}.`,
   };
 }
 
@@ -152,25 +152,32 @@ export function windowUpdates(area: UpdateArea, seed: number, take: number): Yor
 export function searchUpdates(needle: string, limit = 30): YoruUpdate[] {
   const q = needle.trim().toLowerCase();
   if (!q) return Array.from({ length: limit }, (_, n) => updateAt(n));
-  if (/^\d+$/.test(q)) {
-    const n = Number(q);
-    if (n >= 1 && n <= UPDATE_COUNT) return [updateAt(n - 1)];
+  const digits = q.replace(/,/g, "");
+  if (/^\d+$/.test(digits)) {
+    const n = Number(digits);
+    if (Number.isSafeInteger(n) && n >= 1 && n <= UPDATE_COUNT) return [updateAt(n - 1)];
     return [];
   }
   const areas: UpdateArea[] = ["chat", "scene", "gift", "look", "moment", "copy"];
   const area = areas.find((name) => name.startsWith(q));
-  if (area && q.length >= 3) return Array.from({ length: limit }, (_, n) => pickUpdate(area, n));
+  if (area && q.length >= 3) return Array.from({ length: limit }, (_, n) => pickUpdate(area, n * 10007));
   const hits: YoruUpdate[] = [];
-  const step = q.length < 4 ? 4000 : 1000;
-  for (let i = 0; i < UPDATE_COUNT && hits.length < limit; i += step) {
-    const row = updateAt(i);
+  for (let i = 0; i < PLACES.length && hits.length < limit; i += 1) {
+    if (!PLACES[i]?.includes(q)) continue;
+    hits.push(chatAt(i), sceneAt(i));
+  }
+  for (let i = 0; i < OBJECTS.length && hits.length < limit; i += 1) {
+    if (!OBJECTS[i]?.includes(q)) continue;
+    hits.push(giftAt(i));
+  }
+  for (let i = 0; i < MOODS.length && hits.length < limit; i += 1) {
+    if (!MOODS[i]?.includes(q)) continue;
+    hits.push(momentAt(i));
+  }
+  if (hits.length >= limit) return hits.slice(0, limit);
+  for (let n = 0; n < 4000 && hits.length < limit; n += 1) {
+    const row = updateAt(n * 7919);
     if (row.line.toLowerCase().includes(q) || row.title.toLowerCase().includes(q)) hits.push(row);
   }
-  if (hits.length > 0) return hits;
-  for (let i = 0; i < UPDATE_COUNT && hits.length < limit; i += 1) {
-    const row = updateAt(i);
-    if (row.line.toLowerCase().includes(q) || row.title.toLowerCase().includes(q)) hits.push(row);
-    if (i > 60000 && hits.length === 0) break;
-  }
-  return hits;
+  return hits.slice(0, limit);
 }

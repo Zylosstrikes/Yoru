@@ -55,9 +55,9 @@ function MePage() {
       </header>
       <div className="mx-auto flex max-w-lg flex-col gap-8 px-4 py-6">
         <section className="rounded-xl bg-lilac/15 px-4 py-4">
-          <p className="text-xs font-medium tracking-wide text-lilac">{UPDATE_COUNT.toLocaleString()} updates</p>
+          <p className="text-xs font-medium tracking-wide text-lilac">{UPDATE_COUNT.toLocaleString("en-US")} updates</p>
           <p className="mt-1 text-sm text-muted">
-            One million lines in chat, gifts, looks, moments, and scenes. Search a place, a mood, or a number.
+            A hundred billion lines in chat, gifts, looks, moments, and scenes. Search a place, a mood, or a number.
           </p>
           <input
             value={updateQuery}
