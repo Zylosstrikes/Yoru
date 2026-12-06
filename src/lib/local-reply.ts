@@ -8,56 +8,50 @@ function hash(text: string) {
 }
 
 function placeOf(character: Character) {
-  return character.setting.split(",")[0]?.trim() || character.setting;
-}
-
-function voiceBit(character: Character) {
-  const line = character.voice.split(/[.!?]/)[0]?.trim() ?? "";
-  return line.length > 12 ? line : character.role;
+  return character.setting.split(",")[0]?.trim() || "here";
 }
 
 function isGreeting(text: string) {
-  return /^(h(i|ey|ello|iya)|yo+|sup|hiya|howdy|what'?s up|whats up|good (morning|evening|night|afternoon))[.!?\s]*$/i.test(
-    text,
+  const t = text
+    .toLowerCase()
+    .replace(/[^a-z'\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return /^(?:h+i+|hey+|hello+|yo+|sup|hiya|howdy|what'?s up|good morning|good evening|good night|good afternoon)(?: there| you| again)?$/.test(
+    t,
   );
+}
+
+function helloFrom(character: Character, seed: number) {
+  const first = character.greeting.split(/(?<=[.!?])\s+/)[0]?.trim() || "Hey.";
+  const place = placeOf(character);
+  const lines = [
+    first,
+    `Hey. I'm on the ${place}. You can stay.`,
+    `Hi. I didn't think anyone else was coming by.`,
+  ];
+  return lines[seed % lines.length] ?? first;
 }
 
 export function localReply(character: Character, lastUser: string, voice = false): string {
   const you = lastUser.trim().replace(/\s+/g, " ").slice(0, 220);
-  const place = placeOf(character);
-  const style = voiceBit(character);
-  const asking = /\?/.test(you);
-  const seed = hash(`${character.id}|${you}|${character.role}`);
+  const seed = hash(`${character.id}|${you}`);
   const nameLine = askedForName(you) ? `I'm ${character.name.split(" ")[0]}. ` : "";
 
-  const hellos = [
-    character.greeting,
-    `Hey. Come in. ${place} can wait.`,
-    `Hi. I was already here. What brought you over?`,
-    `Hello. Don't just stand there. Sit.`,
-  ];
-
   let written: string;
-  if (isGreeting(you) || you.split(/\s+/).length <= 2) {
-    const hello = hellos[seed % hellos.length] ?? hellos[0]!;
-    written = `${nameLine}${hello}`.replace(/\s+/g, " ").trim();
+  if (!you || isGreeting(you)) {
+    written = `${nameLine}${helloFrom(character, seed)}`;
   } else {
-    const leads = asking
-      ? [`That's a fair question.`, `Alright. I'll answer you straight.`]
-      : [`I heard you.`, `Okay. I'm with you.`];
-    const middles = [
-      `${style}.`,
-      `I'm still in ${place}.`,
-      `${character.bio.split(/(?<=[.!?])\s+/)[0]?.replace(/\.$/, "") ?? character.role}.`,
-    ];
-    const tails = asking
-      ? [`Ask the next one if you want the rest.`, `Your turn.`]
-      : [`Tell me the part you skipped.`, `What do you want to do about it?`];
-    const a = leads[seed % leads.length] ?? leads[0]!;
-    const b = middles[(seed >> 3) % middles.length] ?? middles[0]!;
-    const c = tails[(seed >> 6) % tails.length] ?? tails[0]!;
-    written = (voice ? `${nameLine}${a} ${c}` : `${nameLine}${a} ${b} ${c}`).replace(/\s+/g, " ").trim();
+    const place = placeOf(character);
+    const asking = you.includes("?");
+    const lead = asking ? "Alright. I'll answer that." : "I heard you.";
+    const stay = voice
+      ? `I'm still at the ${place}.`
+      : `${character.bio.split(/(?<=[.!?])\s+/)[0]?.replace(/\.$/, "") ?? `I'm at the ${place}`}.`;
+    const tail = asking ? "What else do you want to know?" : "Go on. I'm listening.";
+    written = `${nameLine}${lead} ${stay} ${tail}`;
   }
 
-  return askedForName(you) ? written : withholdName(written, character.name);
+  const line = written.replace(/\s+/g, " ").trim();
+  return askedForName(you) ? line : withholdName(line, character.name);
 }
