@@ -171,8 +171,8 @@
 
 .chat-veil {
   background:
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 28%, transparent), transparent 20%),
-    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 38%, transparent) 16%, transparent 46%);
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-background) 12%, transparent), transparent 12%),
+    linear-gradient(to top, var(--color-background) 0%, color-mix(in oklab, var(--color-background) 72%, transparent) 18%, transparent 52%);
 }
 
 .card-wash-blush {
@@ -341,7 +341,6 @@
 .portrait-live {
   animation: portrait-live 16s var(--ease-in-out) infinite;
   transform-origin: 50% 14%;
-  will-change: transform;
 }
 
 @keyframes portrait-live {

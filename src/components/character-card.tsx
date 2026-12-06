@@ -36,7 +36,7 @@ export function CharacterCard({
         className,
       )}
     >
-      <article className="stagger-in relative aspect-portrait bg-card">
+      <article className="stagger-in relative aspect-portrait bg-card [content-visibility:auto] [contain-intrinsic-size:220px_330px]">
         <LivePortrait
           src={character.portrait}
           id={character.id}

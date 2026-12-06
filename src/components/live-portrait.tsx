@@ -6,18 +6,24 @@ export function LivePortrait({
   id,
   className,
   mood,
+  live = false,
+  priority = false,
 }: {
   src: string;
   id: string;
   className?: string;
   mood?: string;
+  live?: boolean;
+  priority?: boolean;
 }) {
-  const moving = !mood || mood === "idle";
+  const moving = live && (!mood || mood === "idle");
   return (
     <img
       src={src}
       alt=""
-      className={cn("talkie-pic", moving ? "portrait-live" : `mood-${mood}`, className)}
+      decoding="async"
+      loading={priority ? "eager" : "lazy"}
+      className={cn("talkie-pic", moving ? "portrait-live" : mood && mood !== "idle" ? `mood-${mood}` : "", className)}
       style={moving ? { animationDelay: `-${liveDelayMs(id)}ms` } : undefined}
     />
   );

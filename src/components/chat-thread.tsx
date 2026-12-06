@@ -157,7 +157,7 @@ export function ChatThread({
   }, [hasTalked, startTheater]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    bottomRef.current?.scrollIntoView({ behavior: pending ? "auto" : "smooth", block: "end" });
   }, [messages, pending]);
 
   useEffect(() => {
@@ -477,6 +477,8 @@ export function ChatThread({
         src={portrait}
         id={character.id}
         mood={mood}
+        live
+        priority
         className="chat-portrait pointer-events-none fixed inset-0 size-full object-cover"
       />
       <div className={cn("chat-veil pointer-events-none fixed inset-0", `veil-${mood}`)} aria-hidden="true" />
@@ -828,7 +830,7 @@ export function ChatThread({
                   key={s}
                   type="button"
                   onClick={() => void send(s)}
-                  className="shrink-0 rounded-full bg-background/45 px-3 py-2 text-left text-sm text-foreground backdrop-blur-sm"
+                  className="shrink-0 rounded-full bg-background/80 px-3 py-2 text-left text-sm text-foreground"
                 >
                   {s}
                 </button>
@@ -837,7 +839,7 @@ export function ChatThread({
           ) : null}
 
           <form onSubmit={onSubmit} className="composer-pad pt-1">
-            <div className="flex items-end gap-1.5 rounded-full bg-background/45 py-1 pr-1 pl-1 backdrop-blur-md">
+            <div className="flex items-end gap-1.5 rounded-full bg-background/88 py-1 pr-1 pl-1 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -1011,7 +1013,7 @@ function MessageBubble({
       <button
         type="button"
         onClick={() => onPlayMedia(media)}
-        className="max-w-[85%] rounded-2xl bg-background/45 px-3.5 py-3 text-left text-sm backdrop-blur-sm"
+        className="max-w-[85%] rounded-2xl bg-background/80 px-3.5 py-3 text-left text-sm"
       >
         <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{media.kind}</span>
         <span className="mt-1 block font-medium">{media.title}</span>
@@ -1022,7 +1024,7 @@ function MessageBubble({
 
   if (imageUrl) {
     return (
-      <figure className="w-44 overflow-hidden rounded-lg bg-background/40 backdrop-blur-sm sm:w-56">
+      <figure className="w-44 overflow-hidden rounded-lg bg-background/80 sm:w-56">
         <img
           src={imageUrl}
           alt=""
@@ -1039,10 +1041,10 @@ function MessageBubble({
   return (
     <div
       className={cn(
-        "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm text-pretty",
+        "max-w-[78%] rounded-[1.15rem] px-3.5 py-2.5 text-[15px] leading-snug text-pretty",
         isUser
-          ? "ml-auto bg-primary text-primary-foreground"
-          : "bg-background/45 text-foreground backdrop-blur-sm",
+          ? "ml-auto rounded-br-md bg-primary text-primary-foreground"
+          : "rounded-bl-md bg-background/78 text-foreground",
       )}
     >
       {pending && !message.content ? (
