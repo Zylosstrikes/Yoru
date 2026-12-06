@@ -40,7 +40,7 @@ import { openingLine, spokenLine, threadAllowsName } from "@/lib/name-hold";
 import { usePrefsStore } from "@/lib/prefs-store";
 import { listenOnce } from "@/lib/listen";
 import { neighborsOf } from "@/lib/roster";
-import { GIFTS, LOOKS, packGifts, packLooks } from "@/lib/scenes";
+import { GIFTS, LOOKS } from "@/lib/scenes";
 import { useSoulStore } from "@/lib/soul-store";
 import { makeClip, makeMovie, makeSong, wantsClip, wantsMovie, wantsSong, type ClipScript, type MovieScript, type SongScript } from "@/lib/studio";
 import { suggestReplies } from "@/lib/their-phone";
@@ -711,8 +711,8 @@ export function ChatThread({
                 Tip
               </button>
               <p className="px-3 pt-2 pb-1 text-xs text-muted">Look</p>
-              <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
-                {[...LOOKS, ...packLooks(character.id.length)].map((look) => (
+              <div className="flex flex-wrap gap-1 px-3 pb-2">
+                {LOOKS.map((look) => (
                   <button
                     key={look.id}
                     type="button"
@@ -728,8 +728,8 @@ export function ChatThread({
                 ))}
               </div>
               <p className="px-3 pt-1 pb-1 text-xs text-muted">Gift</p>
-              <div className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2">
-                {[...GIFTS, ...packGifts(character.id.length)].map((gift) => (
+              <div className="flex flex-wrap gap-1 px-3 pb-2">
+                {GIFTS.map((gift) => (
                   <button
                     key={gift.id}
                     type="button"

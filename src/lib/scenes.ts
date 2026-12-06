@@ -1,5 +1,4 @@
 import type { Character } from "./characters";
-import { pickUpdate, windowUpdates } from "./pack1000";
 
 export type TheaterScene = {
   id: string;
@@ -37,16 +36,6 @@ export function theaterScenes(character: Character): TheaterScene[] {
         ["Then I'm not going.", "Tomorrow, same place.", "Don't vanish after this."],
       ],
     },
-    {
-      id: "late",
-      title: "Late",
-      hook: pickUpdate("scene", character.id.length + character.role.length).line,
-      beats: [
-        ["I stayed past closing.", "Walk me through the quiet part.", "Don't turn the light up."],
-        ["What are you still holding?", "Sit with me.", "Tell me the thing you almost said."],
-        ["Then we don't end it here.", "Same place, later.", "I'm not ready to go."],
-      ],
-    },
   ];
 }
 
@@ -61,22 +50,6 @@ export const GIFTS = [
   { id: "letter", label: "Letter", line: "I wrote you something. Don't laugh." },
   { id: "light", label: "Lantern", line: "I brought a light. The street's too dark." },
 ] as const;
-
-export function packGifts(seed = 1) {
-  return windowUpdates("gift", seed, 24).map((row) => ({
-    id: `gift-${row.id}`,
-    label: row.label ?? row.title,
-    line: row.line,
-  }));
-}
-
-export function packLooks(seed = 1) {
-  return windowUpdates("look", seed, 24).map((row) => ({
-    id: `look-${row.id}`,
-    label: row.label ?? row.title,
-    hint: row.line,
-  }));
-}
 
 export function scenePrompt(character: Character, scene: TheaterScene, choice: string, beat: number) {
   return [

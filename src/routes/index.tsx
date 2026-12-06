@@ -12,7 +12,6 @@ import { CHARACTERS, FILTERS, searchCharacters } from "@/lib/characters";
 import { buildHomeFeed, readShuffleSeed, shuffleList, writeShuffleSeed } from "@/lib/home-feed";
 import { useCustomStore } from "@/lib/custom-store";
 import { useFavStore } from "@/lib/fav-store";
-import { pickUpdate } from "@/lib/pack1000";
 import { cn } from "@/lib/utils";
 
 const CHIP_TONE: Record<string, { on: string; off: string }> = {
@@ -151,7 +150,13 @@ function Home() {
           </>
         ) : shuffledResults.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-muted">{pickUpdate("copy", query.length + filter.length).line}</p>
+            <p className="text-muted">
+              {filter === "mine"
+                ? "No one of yours yet."
+                : filter === "liked"
+                  ? "No one saved yet."
+                  : "No one by that name is awake."}
+            </p>
             {filter === "mine" ? (
               <Link to="/create" className="mt-4 inline-block text-sm text-foreground underline-offset-4 hover:underline">
                 Make one

@@ -4,7 +4,6 @@ import {
   type Character,
 } from "./characters";
 import { theaterScenes } from "./scenes";
-import { pickUpdate } from "./pack1000";
 
 const SEED_KEY = "yoru-shuffle-seed";
 
@@ -102,13 +101,12 @@ export function buildHomeFeed(
 
   const moments = shuffleList(pool, seed + 41)
     .slice(0, 8)
-    .map((character, index) => {
+    .map((character) => {
       const scene = theaterScenes(character)[0];
-      const moment = pickUpdate("moment", seed + index + character.id.length);
       return {
         character,
         title: scene?.title ?? "Tonight",
-        hook: moment.line,
+        hook: scene?.hook ?? character.setting,
       };
     });
 
