@@ -979,6 +979,27 @@ export function ChatThread({
   );
 }
 
+function dialogueOnly(text: string) {
+  return text.replace(/\*[^*\n]+\*/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function RoleplayLine({ text, mine = false }: { text: string; mine?: boolean }) {
+  const parts = text.split(/(\*[^*\n]+\*)/g);
+  return (
+    <p className="min-w-0 flex-1 whitespace-pre-wrap">
+      {parts.map((part, index) =>
+        part.startsWith("*") && part.endsWith("*") && part.length > 2 ? (
+          <em key={index} className={mine ? "italic opacity-80" : "italic text-foreground/75"}>
+            {part.slice(1, -1)}
+          </em>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
 function MessageBubble({
   message,
   pending,
@@ -1002,7 +1023,7 @@ function MessageBubble({
     const controller = new AbortController();
     onSpeaking(true);
     try {
-      await playTts(message.content, voiceId, controller.signal);
+      await playTts(dialogueOnly(message.content) || message.content, voiceId, controller.signal);
     } finally {
       onSpeaking(false);
     }
@@ -1055,7 +1076,7 @@ function MessageBubble({
         </span>
       ) : (
         <div className="flex items-end gap-2">
-          <p className="min-w-0 flex-1">{message.content}</p>
+          <RoleplayLine text={message.content} mine={isUser} />
           {!isUser && message.content ? (
             <button
               type="button"

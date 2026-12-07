@@ -33,25 +33,23 @@ function helloFrom(character: Character, seed: number) {
   return lines[seed % lines.length] ?? first;
 }
 
+function sceneBeat(character: Character, seed: number) {
+  const place = placeOf(character);
+  const beats = [
+    `*glances over from the ${place}*`,
+    `*shifts, the ${place} quiet around them*`,
+    `*looks at you a second longer than they meant to*`,
+  ];
+  return beats[seed % beats.length] ?? beats[0]!;
+}
+
 export function localReply(character: Character, lastUser: string, voice = false): string {
   const you = lastUser.trim().replace(/\s+/g, " ").slice(0, 220);
   const seed = hash(`${character.id}|${you}`);
   const nameLine = askedForName(you) ? `I'm ${character.name.split(" ")[0]}. ` : "";
-
-  let written: string;
-  if (!you || isGreeting(you)) {
-    written = `${nameLine}${helloFrom(character, seed)}`;
-  } else {
-    const place = placeOf(character);
-    const asking = you.includes("?");
-    const lead = asking ? "Alright. I'll answer that." : "I heard you.";
-    const stay = voice
-      ? `I'm still at the ${place}.`
-      : `${character.bio.split(/(?<=[.!?])\s+/)[0]?.replace(/\.$/, "") ?? `I'm at the ${place}`}.`;
-    const tail = asking ? "What else do you want to know?" : "Go on. I'm listening.";
-    written = `${nameLine}${lead} ${stay} ${tail}`;
-  }
-
-  const line = written.replace(/\s+/g, " ").trim();
+  const spoken = !you || isGreeting(you) ? helloFrom(character, seed) : you.includes("?") ? "Alright. I'll answer that. What else do you want to know?" : "I heard you. Go on. I'm listening.";
+  const line = voice
+    ? `${nameLine}${spoken}`.replace(/\s+/g, " ").trim()
+    : `${sceneBeat(character, seed)}\n\n${nameLine}${spoken}`.trim();
   return askedForName(you) ? line : withholdName(line, character.name);
 }

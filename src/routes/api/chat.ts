@@ -24,6 +24,20 @@ const ChatRequest = z
   })
   .passthrough();
 
+function peelOoc(content: string) {
+  const match = content.match(/\(\s*ooc\s*:\s*([^)]{0,400})\)\s*$/i);
+  if (!match || match.index == null) return { line: content, ooc: "" };
+  const line = content.slice(0, match.index).trim();
+  return { line: line || "Continue the scene.", ooc: match[1]?.trim() ?? "" };
+}
+
+function dialogueOnly(text: string) {
+  return text
+    .replace(/\*[^*\n]+\*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function textReply(text: string) {
   return new Response(text, {
     headers: {
@@ -119,12 +133,23 @@ export const Route = createFileRoute("/api/chat")({
           ? data.memory.map((n) => String(n).slice(0, 160)).filter(Boolean).slice(0, 8)
           : [];
         const allowName = threadAllowsName(data.messages);
-        const fallback = spokenLine(localReply(character, last.content, voice), character.name, allowName);
+        const played = data.messages.map((m) => {
+          if (m.role !== "user") return { ...m, ooc: "" };
+          const peeled = peelOoc(m.content);
+          return { ...m, content: peeled.line, ooc: peeled.ooc };
+        });
+        const director = played.filter((m) => m.ooc).at(-1)?.ooc ?? "";
+        const lastLine = played.at(-1)?.content ?? last.content;
+        const rawFallback = localReply(character, lastLine, voice);
+        const fallback = spokenLine(voice ? dialogueOnly(rawFallback) : rawFallback, character.name, allowName);
         const apiKey = process.env.XAI_API_KEY?.trim();
         if (!apiKey) return textReply(fallback);
 
         const voiceLine = voice
-          ? "You are on a live voice or video call. Reply in 4–6 short spoken sentences. Answer them, keep talking, then ask something back. Never stop after one line. No lists, no narration."
+          ? "This turn is spoken aloud. Dialogue only. No italics, no actions, no narration."
+          : "";
+        const oocLine = director
+          ? `Director note for this turn only. Obey it inside the scene and never mention it: ${director}`
           : "";
         const sceneLine =
           typeof data.scene === "string" && data.scene.trim()
@@ -150,11 +175,11 @@ export const Route = createFileRoute("/api/chat")({
               messages: [
                 {
                   role: "system",
-                  content: [characterSystemPrompt(character, bondLevel, memory), styleLine, voiceLine, sceneLine]
+                  content: [characterSystemPrompt(character, bondLevel, memory), styleLine, voiceLine, oocLine, sceneLine]
                     .filter(Boolean)
                     .join("\n"),
                 },
-                ...data.messages.map((m) => ({
+                ...played.map((m) => ({
                   role: m.role,
                   content: m.content,
                 })),
