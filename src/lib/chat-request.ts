@@ -7,16 +7,28 @@ const MAX_MESSAGE = 1200;
 export function chatPayload(
   character: Character,
   thread: ChatMessage[] | undefined,
-  extra: { bondLevel?: number; model?: string; voice?: boolean; memory?: string[]; scene?: string } = {},
+  extra: {
+    bondLevel?: number;
+    model?: string;
+    voice?: boolean;
+    memory?: string[];
+    scene?: string;
+    tone?: string;
+    reroll?: string;
+    cont?: boolean;
+  } = {},
 ) {
-  const messages = (thread ?? [])
+  let messages = (thread ?? [])
     .filter((m) => m.role === "user" || m.role === "assistant")
     .map((m) => ({
       role: m.role,
       content: m.content.trim().slice(0, MAX_MESSAGE),
     }))
     .filter((m) => m.content.length > 0)
-    .slice(-16);
+    .slice(-12);
+  if (extra.reroll && messages.at(-1)?.role === "assistant") {
+    messages = messages.slice(0, -1);
+  }
 
   return {
     characterId: character.id,
@@ -26,6 +38,9 @@ export function chatPayload(
     voice: extra.voice,
     memory: (extra.memory ?? []).slice(0, 8),
     scene: extra.scene?.slice(0, 800),
+    tone: extra.tone,
+    reroll: extra.reroll?.slice(0, 500),
+    continue: extra.cont,
     ...(character.custom ? { persona: personaOf(character) } : {}),
   };
 }

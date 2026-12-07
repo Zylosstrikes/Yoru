@@ -34,6 +34,7 @@ type ChatState = {
     content: string,
   ) => void;
   clearThread: (characterId: string, greeting: string) => void;
+  cutAt: (characterId: string, messageId: string) => void;
 };
 
 function greetingMessage(greeting: string): ChatMessage {
@@ -112,6 +113,17 @@ export const useChatStore = create<ChatState>()(
           threads: {
             ...get().threads,
             [characterId]: [greetingMessage(greeting)],
+          },
+        });
+      },
+      cutAt: (characterId, messageId) => {
+        const current = get().threads[characterId] ?? [];
+        const index = current.findIndex((m) => m.id === messageId);
+        if (index <= 0) return;
+        set({
+          threads: {
+            ...get().threads,
+            [characterId]: current.slice(0, index),
           },
         });
       },

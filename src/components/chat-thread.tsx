@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Film, Heart, ImageIcon, Mic, MoreHorizontal, Music, Phone, RotateCcw, Shirt, Smartphone, Sparkles, Trash2, Video, Volume2, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -88,6 +88,7 @@ export function ChatThread({
   const setAssistantContent = useChatStore((s) => s.setAssistantContent);
   const setAssistantImage = useChatStore((s) => s.setAssistantImage);
   const clearThread = useChatStore((s) => s.clearThread);
+  const cutAt = useChatStore((s) => s.cutAt);
   const removeCustom = useCustomStore((s) => s.remove);
   const custom = useCustomStore((s) => s.characters);
   const { prev, next } = neighborsOf(character.id, custom);
@@ -96,10 +97,13 @@ export function ChatThread({
   const bond = bondProgress(xp);
   const modelId = usePrefsStore((s) => s.modelId);
   const setModelId = usePrefsStore((s) => s.setModelId);
+  const tone = usePrefsStore((s) => s.tone);
+  const setTone = usePrefsStore((s) => s.setTone);
   const saved = useFavStore((s) => s.ids.includes(character.id));
   const toggleFav = useFavStore((s) => s.toggle);
   const remember = useMemoryStore((s) => s.remember);
   const memory = useMemoryStore((s) => s.notes[character.id] ?? EMPTY_NOTES);
+  const summary = useMemoryStore((s) => s.summaries?.[character.id] ?? "");
   const fromMessage = useSoulStore((s) => s.fromMessage);
   const earn = useWalletStore((s) => s.earn);
   const equippedId = useClosetStore((s) => s.equipped[character.id]);
@@ -123,6 +127,7 @@ export function ChatThread({
   const [movie, setMovie] = useState<MovieScript | null>(null);
   const [song, setSong] = useState<SongScript | null>(null);
   const [modelsOpen, setModelsOpen] = useState(false);
+  const [memoryOpen, setMemoryOpen] = useState(false);
   const [holdingMic, setHoldingMic] = useState(false);
   const listenRef = useRef<{ stop: () => void; done: Promise<string> } | null>(null);
   const holdingMicRef = useRef(false);
@@ -143,6 +148,15 @@ export function ChatThread({
     () => moodFromText(draft, { focused, speaking }),
     [draft, focused, speaking],
   );
+  const theirMood = ({
+    listen: "with you",
+    curious: "curious",
+    warm: "warm",
+    tense: "sharp",
+    down: "quiet",
+    sharp: "fired up",
+    idle: "",
+  } as const)[moodFromText([...messages].reverse().find((m) => m.role === "assistant" && m.content)?.content ?? "")];
   const visible = messages.slice(-8);
   const hasTalked = messages.some((m) => m.role === "user");
   const [openChat, setOpenChat] = useState(hasTalked || startTheater);
@@ -244,9 +258,10 @@ export function ChatThread({
           chatPayload(character, useChatStore.getState().threads[character.id], {
             bondLevel: bond.level,
             model: modelId,
-            memory,
+            memory: summary ? [summary, ...memory].slice(0, 8) : memory,
             scene: opts?.scene,
             voice: opts?.voiceNote,
+            tone,
           }),
         ),
       });
@@ -306,6 +321,101 @@ export function ChatThread({
       setPending(false);
       abortRef.current = null;
       if (!opts?.scene && !theaterOpen) areaRef.current?.focus();
+    }
+  }
+
+  async function fillReply(
+    assistantId: string,
+    thread: ChatMessage[],
+    extra: { reroll?: string; cont?: boolean },
+  ) {
+    if (sendingRef.current) return false;
+    sendingRef.current = true;
+    setPending(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify(
+          chatPayload(character, thread, {
+            bondLevel: bond.level,
+            model: modelId,
+            memory: summary ? [summary, ...memory].slice(0, 8) : memory,
+            tone,
+            reroll: extra.reroll,
+            cont: extra.cont,
+          }),
+        ),
+      });
+      if (!res.ok || !res.body) throw new Error("The line went quiet. Try again in a moment.");
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let acc = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        acc += decoder.decode(value, { stream: true });
+        setAssistantContent(
+          character.id,
+          assistantId,
+          spokenLine(acc, character.name, threadAllowsName(thread), true),
+        );
+      }
+      if (!acc.trim()) throw new Error("They didn't catch that. Try once more.");
+      setAssistantContent(
+        character.id,
+        assistantId,
+        spokenLine(acc.trim(), character.name, threadAllowsName(thread), false),
+      );
+      return true;
+    } catch (err) {
+      if (controller.signal.aborted) return false;
+      toast.error(err instanceof Error ? err.message : "The line went quiet. Try again in a moment.");
+      return false;
+    } finally {
+      sendingRef.current = false;
+      setPending(false);
+      abortRef.current = null;
+    }
+  }
+
+  async function rerollLast() {
+    const thread = useChatStore.getState().threads[character.id] ?? [];
+    const last = thread.at(-1);
+    if (!last || last.role !== "assistant" || last.id === "greeting" || !last.content || pending) return;
+    const prior = last.content;
+    setAssistantContent(character.id, last.id, "");
+    const ok = await fillReply(last.id, thread, { reroll: prior });
+    if (!ok) setAssistantContent(character.id, last.id, prior);
+  }
+
+  async function continueLast() {
+    const thread = useChatStore.getState().threads[character.id] ?? [];
+    const last = thread.at(-1);
+    if (!last || last.role !== "assistant" || last.id === "greeting" || pending) return;
+    const assistantId = newId();
+    append(character.id, { id: assistantId, role: "assistant", content: "" });
+    const ok = await fillReply(assistantId, thread, { cont: true });
+    if (!ok) cutAt(character.id, assistantId);
+  }
+
+  function rewindLast() {
+    const thread = useChatStore.getState().threads[character.id] ?? [];
+    const user = [...thread].reverse().find((m) => m.role === "user");
+    if (!user || pending) return;
+    setDraft(user.content);
+    cutAt(character.id, user.id);
+  }
+
+  async function copyLine(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success("Copied");
+    } catch {
+      toast.error("Couldn't copy that.");
     }
   }
 
@@ -500,6 +610,7 @@ export function ChatThread({
           <p className="chat-line truncate text-base font-medium leading-tight">{firstName}</p>
           <p className="chat-line truncate text-xs text-muted">
             Lv. {bond.level} {bond.title}
+            {theirMood ? ` · ${theirMood}` : ""}
           </p>
           <div className="bond-track mt-1 max-w-28" aria-hidden="true">
             <span style={{ width: `${Math.round(bond.ratio * 100)}%` }} />
@@ -645,6 +756,17 @@ export function ChatThread({
               >
                 <Smartphone className="size-4" />
                 Their phone
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMemoryOpen(true);
+                  setMenuOpen(false);
+                }}
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
+              >
+                <PenLine className="size-4" />
+                Memory
               </button>
               <button
                 type="button"
@@ -816,6 +938,18 @@ export function ChatThread({
                       if (media.kind === "movie") setMovie({ title: media.title, scenes: media.scenes ?? [] });
                       if (media.kind === "song") setSong({ title: media.title, mood: media.mood ?? "night" });
                     }}
+                    actions={
+                      m.role === "assistant" && m.id === messages.at(-1)?.id && m.id !== "greeting" && m.content && !pending
+                        ? {
+                            onReroll: () => void rerollLast(),
+                            onContinue: () => void continueLast(),
+                            onRewind: rewindLast,
+                            onCopy: () => void copyLine(m.content),
+                          }
+                        : m.role === "user" && m.id === [...messages].reverse().find((row) => row.role === "user")?.id && !pending
+                          ? { onEdit: rewindLast }
+                          : undefined
+                    }
                   />
                 ))
               )}
@@ -837,6 +971,23 @@ export function ChatThread({
               ))}
             </div>
           ) : null}
+
+          <div className="no-scrollbar mb-2 flex gap-1.5 overflow-x-auto">
+            {(["casual", "dramatic", "playful", "deep"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tone === id}
+                onClick={() => setTone(id)}
+                className={cn(
+                  "h-8 shrink-0 rounded-full px-3 text-xs font-medium capitalize",
+                  tone === id ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground",
+                )}
+              >
+                {id}
+              </button>
+            ))}
+          </div>
 
           <form onSubmit={onSubmit} className="composer-pad pt-1">
             <div className="flex items-end gap-1.5 rounded-full bg-background/88 py-1 pr-1 pl-1 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
@@ -909,6 +1060,22 @@ export function ChatThread({
         </div>
       </div>
 
+      {memoryOpen ? (
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/45 p-3 sm:items-center">
+          <div className="w-full max-w-md rounded-2xl bg-card p-4 text-foreground">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-display text-xl">{firstName}</h2>
+              <button type="button" className="text-sm text-muted" onClick={() => setMemoryOpen(false)}>
+                Close
+              </button>
+            </div>
+            <p className="mt-1 text-sm text-muted">{character.role} · {character.setting}</p>
+            <p className="mt-3 text-sm text-pretty">{character.bio}</p>
+            <p className="mt-4 text-xs font-medium tracking-wide text-lilac">They remember</p>
+            {summary ? <p className="mt-2 text-sm text-pretty">{summary}</p> : <p className="mt-2 text-sm text-muted">Nothing yet. Tell them something about you.</p>}
+          </div>
+        </div>
+      ) : null}
       {callMode === "voice" ? (
         <VoiceCall
           character={character}
@@ -1007,6 +1174,7 @@ function MessageBubble({
   spoken,
   onSpeaking,
   onPlayMedia,
+  actions,
 }: {
   message: ChatMessage;
   pending: boolean;
@@ -1014,6 +1182,13 @@ function MessageBubble({
   spoken?: boolean;
   onSpeaking: (value: boolean) => void;
   onPlayMedia?: (media: ChatMedia) => void;
+  actions?: {
+    onReroll?: () => void;
+    onContinue?: () => void;
+    onRewind?: () => void;
+    onCopy?: () => void;
+    onEdit?: () => void;
+  };
 }) {
   const isUser = message.role === "user";
   const imageUrl = !pending ? message.imageUrl : undefined;
@@ -1093,6 +1268,35 @@ function MessageBubble({
           ) : null}
         </div>
       )}
+      {actions && !pending ? (
+        <div className="mt-1.5 flex gap-1">
+          {actions.onReroll ? (
+            <button type="button" aria-label="New reply" onClick={actions.onReroll} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+              <RefreshCw className="size-3.5" />
+            </button>
+          ) : null}
+          {actions.onContinue ? (
+            <button type="button" aria-label="Continue" onClick={actions.onContinue} className="inline-flex h-7 items-center rounded-full px-2 text-[11px] text-muted">
+              More
+            </button>
+          ) : null}
+          {actions.onCopy ? (
+            <button type="button" aria-label="Copy" onClick={actions.onCopy} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+              <Copy className="size-3.5" />
+            </button>
+          ) : null}
+          {actions.onRewind ? (
+            <button type="button" aria-label="Rewind" onClick={actions.onRewind} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+              <Undo2 className="size-3.5" />
+            </button>
+          ) : null}
+          {actions.onEdit ? (
+            <button type="button" aria-label="Edit message" onClick={actions.onEdit} className="inline-flex size-7 items-center justify-center rounded-full text-primary-foreground/80">
+              <PenLine className="size-3.5" />
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

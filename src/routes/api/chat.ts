@@ -20,6 +20,9 @@ const ChatRequest = z
     model: z.string().optional(),
     memory: z.array(z.string().max(160)).max(8).optional(),
     scene: z.string().max(800).optional(),
+    tone: z.string().max(20).optional(),
+    reroll: z.string().max(500).optional(),
+    continue: z.boolean().optional(),
     messages: z.array(ChatMessage).min(1).max(32),
   })
   .passthrough();
@@ -75,6 +78,9 @@ function salvage(json: unknown) {
               ? raw.memory.filter((n): n is string => typeof n === "string").slice(0, 8)
               : [],
             scene: typeof raw.scene === "string" ? raw.scene.slice(0, 800) : undefined,
+            tone: typeof raw.tone === "string" ? raw.tone.slice(0, 20) : undefined,
+            reroll: typeof raw.reroll === "string" ? raw.reroll.slice(0, 500) : undefined,
+            continue: Boolean(raw.continue),
             messages,
   };
 }
@@ -100,6 +106,9 @@ export const Route = createFileRoute("/api/chat")({
               model: parsed.data.model,
               memory: parsed.data.memory,
               scene: parsed.data.scene,
+              tone: parsed.data.tone,
+              reroll: parsed.data.reroll,
+              continue: parsed.data.continue,
               messages: parsed.data.messages
                 .map((m) => ({
                   role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
@@ -151,6 +160,20 @@ export const Route = createFileRoute("/api/chat")({
         const oocLine = director
           ? `Director note for this turn only. Obey it inside the scene and never mention it: ${director}`
           : "";
+        const toneLine =
+          data.tone === "dramatic"
+            ? "Tone: dramatic. Let the room and the pause matter. Still stop by the third short paragraph."
+            : data.tone === "playful"
+              ? "Tone: playful. Tease in this person's voice. No generic jokes."
+              : data.tone === "deep"
+                ? "Tone: thoughtful. One honest detail, then one real question."
+                : "Tone: casual. Easy, like a text. One action, then the spoken line.";
+        const rerollLine = data.reroll
+          ? `Your previous reply was: ${data.reroll}. Write a different reply. Do not reuse its sentences.`
+          : "";
+        const continueLine = data.continue
+          ? "Continue the scene from your last line. Add one new short paragraph. Do not repeat yourself."
+          : "";
         const sceneLine =
           typeof data.scene === "string" && data.scene.trim()
             ? data.scene.trim()
@@ -175,7 +198,7 @@ export const Route = createFileRoute("/api/chat")({
               messages: [
                 {
                   role: "system",
-                  content: [characterSystemPrompt(character, bondLevel, memory), styleLine, voiceLine, oocLine, sceneLine]
+                  content: [characterSystemPrompt(character, bondLevel, memory), styleLine, toneLine, voiceLine, oocLine, rerollLine, continueLine, sceneLine]
                     .filter(Boolean)
                     .join("\n"),
                 },
