@@ -62,11 +62,11 @@ function Home() {
       <div className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
-            <h1 className="min-w-0 flex-1 truncate font-display text-xl leading-none tracking-tight sm:text-2xl">
+            <h1 className="min-w-0 flex-1 font-display text-lg leading-tight tracking-tight sm:truncate sm:text-2xl">
               <span className="text-blush">Lantern</span> Yoru
             </h1>
-            <div className="ml-auto flex items-center gap-1">
-              <MusicToggle />
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+              <MusicToggle className="size-10 sm:size-11" />
               <button
                 type="button"
                 aria-label="Shuffle the roster"
@@ -74,18 +74,18 @@ function Home() {
                   setShowAll(false);
                   setSeed(writeShuffleSeed());
                 }}
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-aqua/20 text-aqua transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-aqua/20 text-aqua transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95 sm:size-11"
               >
                 <Shuffle className="size-4" />
               </button>
               <Link
                 to="/create"
                 aria-label="Create character"
-                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-blush text-blush-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-blush text-blush-foreground transition-[transform,opacity] duration-[var(--motion-quick)] ease-[var(--ease-out)] hover:opacity-90 active:scale-95 sm:size-11"
               >
                 <Plus className="size-5" />
               </Link>
-              <AuthSlot />
+              <AuthSlot className="h-10 px-3 text-sm sm:h-11 sm:px-3.5 sm:text-sm" />
             </div>
           </div>
           <div className="relative">
@@ -105,7 +105,7 @@ function Home() {
               suppressHydrationWarning
             />
           </div>
-          <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
+          <div className="no-scrollbar -mx-4 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,#000_0,#000_calc(100%-1.75rem),transparent)]">
             <div className="flex w-max gap-2 pb-1">
               {FILTERS.map((chip) => {
                 const active = filter === chip.id && !showAll;
