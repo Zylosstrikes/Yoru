@@ -83,11 +83,6 @@
   p {
     text-wrap: pretty;
   }
-
-  img {
-    outline: 1px solid color-mix(in oklab, var(--color-foreground) 10%, transparent);
-    outline-offset: -1px;
-  }
 }
 
 .character-grid > a:nth-child(1) .stagger-in { animation-delay: 0ms; }

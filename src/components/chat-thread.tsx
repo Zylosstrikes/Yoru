@@ -1269,7 +1269,7 @@ function MessageBubble({
         </div>
       )}
       {actions && !pending ? (
-        <div className="mt-1.5 flex gap-1">
+        <div className="mt-1.5 flex flex-wrap gap-1">
           {actions.onReroll ? (
             <button type="button" aria-label="New reply" onClick={actions.onReroll} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
               <RefreshCw className="size-3.5" />
