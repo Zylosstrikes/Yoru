@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Info, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -521,17 +521,28 @@ export function ChatThread({
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
   }
 
+  function startOver() {
+    abortRef.current?.abort();
+    sendingRef.current = false;
+    clearThread(character.id, openingLine(character));
+    setDraft("");
+    setPending(false);
+  }
+
   const showStarters =
     hydrated &&
     messages.length <= 1 &&
     !pending &&
     messages.every((m) => m.role === "assistant");
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant" && m.content);
-  const chips = showStarters
+  const contextChips = showStarters
     ? character.starters
     : !pending && lastAssistant && openChat
       ? suggestReplies(character, lastAssistant.content)
       : [];
+  const canContinue = Boolean(lastAssistant && lastAssistant.id !== "greeting" && lastAssistant.id === messages.at(-1)?.id);
+  const quickChips = pending ? [] : ["*smiles*", "Tell me more", "Continue"];
+  const chips = [...contextChips, ...quickChips.filter((q) => !contextChips.includes(q))];
 
   async function startVideo() {
     const stream = await requestCamera();
@@ -582,102 +593,88 @@ export function ChatThread({
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-hidden text-foreground">
+    <div className="chat-root relative min-h-dvh overflow-x-hidden text-foreground">
+      <div className="chat-backdrop pointer-events-none fixed inset-0 hidden md:block" aria-hidden="true">
+        <img src={portrait} alt="" decoding="async" />
+      </div>
+      <div className="chat-stage relative mx-auto flex h-dvh w-full max-w-[520px] flex-col overflow-hidden">
       <LivePortrait
         src={portrait}
         id={character.id}
         mood={mood}
         live
         priority
-        className="chat-portrait pointer-events-none fixed inset-0 size-full object-cover"
+        className="chat-portrait pointer-events-none absolute inset-0 size-full object-cover"
       />
-      <div className={cn("chat-veil pointer-events-none fixed inset-0", `veil-${mood}`)} aria-hidden="true" />
+      <div className={cn("chat-veil pointer-events-none absolute inset-0", `veil-${mood}`)} aria-hidden="true" />
 
-      <header className="relative z-20 flex items-start gap-1 px-3 pt-3">
-        <Button variant="ghost" size="icon" asChild className="shrink-0 rounded-full bg-background/20">
+      <header className="chat-header relative z-20 flex items-center gap-1.5 px-3 pb-8 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <Button variant="ghost" size="icon" asChild className="chat-icon-btn shrink-0 rounded-full">
           <Link to="/" aria-label="Back to roster">
             <ArrowLeft />
           </Link>
         </Button>
-        {prev ? (
-          <Button variant="ghost" size="icon" asChild className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex">
-            <Link to="/c/$id" params={{ id: prev.id }} aria-label="Previous character">
-              <ChevronLeft />
-            </Link>
-          </Button>
-        ) : null}
-        <div className="min-w-0 flex-1 px-2 pt-1.5">
-          <p className="chat-line truncate text-base font-medium leading-tight">{firstName}</p>
-          <p className="chat-line truncate text-xs text-muted">
-            Lv. {bond.level} {bond.title}
-            {theirMood ? ` · ${theirMood}` : ""}
-          </p>
-          <div className="bond-track mt-1 max-w-28" aria-hidden="true">
-            <span style={{ width: `${Math.round(bond.ratio * 100)}%` }} />
-          </div>
-        </div>
+        <button
+          type="button"
+          aria-label={`About ${firstName}`}
+          onClick={() => setMemoryOpen(true)}
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full py-0.5 pr-2 text-left"
+        >
+          <img
+            src={portrait}
+            alt=""
+            className="size-10 shrink-0 rounded-full object-cover ring-1 ring-white/35"
+            style={{ objectPosition: "center 16%" }}
+          />
+          <span className="min-w-0">
+            <span className="chat-line block truncate text-base font-semibold leading-tight text-white">{firstName}</span>
+            <span className="chat-line block truncate text-xs leading-tight text-white/70">
+              Lv. {bond.level} {bond.title}
+              {theirMood ? `  · ${theirMood}` : ""}
+            </span>
+            <span className="bond-track mt-1 block w-24" aria-hidden="true">
+              <span style={{ width: `${Math.round(bond.ratio * 100)}%` }} />
+            </span>
+          </span>
+        </button>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="shrink-0 rounded-full bg-background/20"
-          aria-label={saved ? "Unsave" : "Save"}
-          aria-pressed={saved}
-          onClick={() => toggleFav(character.id)}
+          className="chat-icon-btn shrink-0 rounded-full"
+          aria-label="Voice call"
+          disabled={pending}
+          onClick={() => setCallMode("voice")}
         >
-          <Heart className={cn("size-4", saved && "fill-current")} />
+          <Phone />
         </Button>
-        {next ? (
-          <Button variant="ghost" size="icon" asChild className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex">
-            <Link to="/c/$id" params={{ id: next.id }} aria-label="Next character">
-              <ChevronRight />
-            </Link>
-          </Button>
-        ) : null}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex"
-              aria-label="Video call"
-              disabled={pending}
-              onClick={() => {
-                void (async () => {
-                  const stream = await requestCamera();
-                  setVideoStream(stream);
-                  setCallMode("video");
-                })();
-              }}
-            >
-              <Video />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Video</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="hidden shrink-0 rounded-full bg-background/20 sm:inline-flex"
-              aria-label="Voice call"
-              disabled={pending}
-              onClick={() => setCallMode("voice")}
-            >
-              <Phone />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Call</TooltipContent>
-        </Tooltip>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="chat-icon-btn shrink-0 rounded-full"
+          aria-label="Start a new chat"
+          disabled={pending}
+          onClick={startOver}
+        >
+          <RotateCcw />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="chat-icon-btn hidden shrink-0 rounded-full sm:inline-flex"
+          aria-label={`About ${firstName}`}
+          onClick={() => setMemoryOpen(true)}
+        >
+          <Info />
+        </Button>
         <div className="relative">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="shrink-0 rounded-full bg-background/20"
+            className="chat-icon-btn shrink-0 rounded-full"
             aria-label="More"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -685,7 +682,41 @@ export function ChatThread({
             <MoreHorizontal />
           </Button>
           {menuOpen ? (
-            <div className="fixed top-16 right-3 z-30 max-h-[70dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-lg bg-card py-1 shadow-[var(--shadow-border)]">
+            <div className="absolute top-full right-0 z-30 mt-2 max-h-[70dvh] w-[min(18rem,calc(100vw-1.5rem))] overflow-y-auto rounded-lg bg-card py-1 shadow-[var(--shadow-border)]">
+              <button
+                type="button"
+                aria-pressed={saved}
+                onClick={() => {
+                  toggleFav(character.id);
+                  setMenuOpen(false);
+                }}
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
+              >
+                <Heart className={cn("size-4", saved && "fill-current")} />
+                {saved ? "Unsave" : "Save"}
+              </button>
+              {prev ? (
+                <Link
+                  to="/c/$id"
+                  params={{ id: prev.id }}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
+                >
+                  <ChevronLeft className="size-4" />
+                  Previous character
+                </Link>
+              ) : null}
+              {next ? (
+                <Link
+                  to="/c/$id"
+                  params={{ id: next.id }}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
+                >
+                  <ChevronRight className="size-4" />
+                  Next character
+                </Link>
+              ) : null}
               <p className="px-3 pt-2 pb-1 text-xs text-muted">Chat model</p>
               <button
                 type="button"
@@ -707,7 +738,7 @@ export function ChatThread({
               </div>
               <button
                 type="button"
-                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary sm:hidden"
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
                 aria-label="Video call"
                 disabled={pending}
                 onClick={() => {
@@ -872,11 +903,7 @@ export function ChatThread({
                 type="button"
                 disabled={pending}
                 onClick={() => {
-                  abortRef.current?.abort();
-                  sendingRef.current = false;
-                  clearThread(character.id, openingLine(character));
-                  setDraft("");
-                  setPending(false);
+                  startOver();
                   setMenuOpen(false);
                 }}
                 className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
@@ -904,10 +931,10 @@ export function ChatThread({
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto flex w-full max-w-lg flex-1 flex-col px-3 pb-3 pt-2 xl:max-w-3xl">
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="flex flex-1 flex-col justify-end overflow-y-auto pt-24">
-            <div className="flex flex-col justify-end gap-2.5 pb-3">
+      <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col justify-end px-3 pb-2">
+        <div className="flex min-h-0 flex-col justify-end overflow-hidden">
+          <div className="chat-scroll no-scrollbar flex max-h-[56dvh] min-h-0 flex-col overflow-y-auto pt-12">
+            <div className="mt-auto flex flex-col gap-2.5 pb-3">
               {!hydrated ? (
                 <div className="space-y-3" aria-hidden="true">
                   <div className="h-10 w-2/3 rounded-2xl bg-background/30" />
@@ -958,13 +985,13 @@ export function ChatThread({
           </div>
 
           {chips.length > 0 ? (
-            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-3">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2">
               {chips.map((s) => (
                 <button
                   key={s}
                   type="button"
-                  onClick={() => void send(s)}
-                  className="shrink-0 rounded-full bg-background/80 px-3 py-2 text-left text-sm text-foreground"
+                  onClick={() => (s === "Continue" && canContinue ? void continueLast() : void send(s))}
+                  className="chat-chip shrink-0 rounded-full px-3 py-2 text-left text-sm"
                 >
                   {s}
                 </button>
@@ -981,7 +1008,7 @@ export function ChatThread({
                 onClick={() => setTone(id)}
                 className={cn(
                   "h-8 shrink-0 rounded-full px-3 text-xs font-medium capitalize",
-                  tone === id ? "bg-primary text-primary-foreground" : "bg-background/80 text-foreground",
+                  tone === id ? "chat-chip-on" : "chat-chip",
                 )}
               >
                 {id}
@@ -990,7 +1017,7 @@ export function ChatThread({
           </div>
 
           <form onSubmit={onSubmit} className="composer-pad pt-1">
-            <div className="flex items-end gap-1.5 rounded-full bg-background/88 py-1 pr-1 pl-1 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
+            <div className="chat-composer flex items-end gap-1.5 rounded-full py-1 pr-1 pl-1">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -1027,7 +1054,7 @@ export function ChatThread({
               <Button
                 type="submit"
                 size="icon"
-                className="shrink-0 rounded-full"
+                className="talk-cta shrink-0 rounded-full hover:opacity-90"
                 disabled={pending || draft.trim().length === 0}
                 aria-label="Send"
               >
@@ -1058,6 +1085,7 @@ export function ChatThread({
             </div>
           </form>
         </div>
+      </div>
       </div>
 
       {memoryOpen ? (
@@ -1156,11 +1184,11 @@ function RoleplayLine({ text, mine = false }: { text: string; mine?: boolean }) 
     <p className="min-w-0 flex-1 whitespace-pre-wrap">
       {parts.map((part, index) =>
         part.startsWith("*") && part.endsWith("*") && part.length > 2 ? (
-          <em key={index} className={mine ? "italic opacity-80" : "italic text-foreground/75"}>
+          <em key={index} className={mine ? "rp-action rp-action-mine" : "rp-action"}>
             {part.slice(1, -1)}
           </em>
         ) : (
-          <span key={index}>{part}</span>
+          <span key={index} className="rp-speech">{part}</span>
         ),
       )}
     </p>
@@ -1209,7 +1237,7 @@ function MessageBubble({
       <button
         type="button"
         onClick={() => onPlayMedia(media)}
-        className="max-w-[85%] rounded-2xl bg-background/80 px-3.5 py-3 text-left text-sm"
+        className="bubble-char max-w-[85%] rounded-2xl px-3.5 py-3 text-left text-sm text-white"
       >
         <span className="block text-[11px] uppercase tracking-[0.14em] text-muted">{media.kind}</span>
         <span className="mt-1 block font-medium">{media.title}</span>
@@ -1220,7 +1248,7 @@ function MessageBubble({
 
   if (imageUrl) {
     return (
-      <figure className="w-44 overflow-hidden rounded-lg bg-background/80 sm:w-56">
+      <figure className="bubble-char w-44 overflow-hidden rounded-lg text-white sm:w-56">
         <img
           src={imageUrl}
           alt=""
@@ -1237,10 +1265,10 @@ function MessageBubble({
   return (
     <div
       className={cn(
-        "max-w-[78%] rounded-[1.15rem] px-3.5 py-2.5 text-[15px] leading-snug text-pretty",
+        "max-w-[82%] rounded-[1.15rem] px-3.5 py-2.5 text-[15px] leading-snug text-pretty",
         isUser
-          ? "ml-auto rounded-br-md bg-primary text-primary-foreground"
-          : "rounded-bl-md bg-background/78 text-foreground",
+          ? "bubble-user ml-auto rounded-br-md text-white"
+          : "bubble-char rounded-bl-md text-white",
       )}
     >
       {pending && !message.content ? (
@@ -1257,12 +1285,12 @@ function MessageBubble({
               type="button"
               aria-label="Play voice"
               onClick={() => void speak()}
-              className="shrink-0 text-muted"
+              className="shrink-0 text-white/60"
             >
               <Volume2 className="size-4" />
             </button>
           ) : spoken ? (
-            <span className="shrink-0 text-primary-foreground/80">
+            <span className="shrink-0 text-white/80">
               <Mic className="size-4" />
             </span>
           ) : null}
@@ -1271,27 +1299,27 @@ function MessageBubble({
       {actions && !pending ? (
         <div className="mt-1.5 flex flex-wrap gap-1">
           {actions.onReroll ? (
-            <button type="button" aria-label="New reply" onClick={actions.onReroll} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+            <button type="button" aria-label="New reply" onClick={actions.onReroll} className="inline-flex size-7 items-center justify-center rounded-full text-white/60">
               <RefreshCw className="size-3.5" />
             </button>
           ) : null}
           {actions.onContinue ? (
-            <button type="button" aria-label="Continue" onClick={actions.onContinue} className="inline-flex h-7 items-center rounded-full px-2 text-[11px] text-muted">
+            <button type="button" aria-label="Continue" onClick={actions.onContinue} className="inline-flex h-7 items-center rounded-full px-2 text-[11px] text-white/60">
               More
             </button>
           ) : null}
           {actions.onCopy ? (
-            <button type="button" aria-label="Copy" onClick={actions.onCopy} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+            <button type="button" aria-label="Copy" onClick={actions.onCopy} className="inline-flex size-7 items-center justify-center rounded-full text-white/60">
               <Copy className="size-3.5" />
             </button>
           ) : null}
           {actions.onRewind ? (
-            <button type="button" aria-label="Rewind" onClick={actions.onRewind} className="inline-flex size-7 items-center justify-center rounded-full text-muted">
+            <button type="button" aria-label="Rewind" onClick={actions.onRewind} className="inline-flex size-7 items-center justify-center rounded-full text-white/60">
               <Undo2 className="size-3.5" />
             </button>
           ) : null}
           {actions.onEdit ? (
-            <button type="button" aria-label="Edit message" onClick={actions.onEdit} className="inline-flex size-7 items-center justify-center rounded-full text-primary-foreground/80">
+            <button type="button" aria-label="Edit message" onClick={actions.onEdit} className="inline-flex size-7 items-center justify-center rounded-full text-white/70">
               <PenLine className="size-3.5" />
             </button>
           ) : null}

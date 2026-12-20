@@ -575,3 +575,105 @@
   object-position: center 18%;
   animation: portrait-drift 8s var(--ease-in-out) infinite alternate;
 }
+
+
+/* Talkie-style chat stage */
+.chat-root {
+  background: #07070a;
+}
+
+.chat-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  filter: blur(46px) brightness(0.38) saturate(1.2);
+  transform: scale(1.18);
+}
+
+.chat-stage {
+  background: #0a0a0d;
+}
+
+@media (min-width: 768px) {
+  .chat-stage {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 90px rgba(0, 0, 0, 0.6);
+  }
+}
+
+.chat-stage .chat-portrait {
+  object-position: center 20%;
+}
+
+.chat-stage .chat-veil {
+  background:
+    linear-gradient(to bottom, rgba(5, 5, 8, 0.55) 0%, rgba(5, 5, 8, 0.12) 14%, transparent 26%),
+    linear-gradient(to top, rgba(5, 5, 8, 0.97) 0%, rgba(5, 5, 8, 0.86) 20%, rgba(5, 5, 8, 0.55) 40%, rgba(5, 5, 8, 0.12) 58%, transparent 72%);
+}
+
+.chat-header {
+  background: linear-gradient(to bottom, rgba(5, 5, 8, 0.6), transparent);
+}
+
+.chat-icon-btn {
+  background: rgba(10, 10, 14, 0.38);
+  color: #fff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.chat-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 2.75rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 2.75rem);
+  overscroll-behavior: contain;
+}
+
+.bubble-char {
+  background: rgba(15, 17, 26, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.bubble-user {
+  background: linear-gradient(135deg, rgba(255, 75, 138, 0.58), rgba(155, 124, 255, 0.58));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rp-speech {
+  color: #fff;
+  font-weight: 450;
+}
+
+.rp-action {
+  font-style: italic;
+  color: #b9b2d8;
+}
+
+.rp-action-mine {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.chat-chip,
+.chat-chip-on {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  background: rgba(15, 17, 26, 0.6);
+}
+
+.chat-chip-on {
+  background: rgba(155, 124, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.chat-composer {
+  background: rgba(15, 17, 26, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
