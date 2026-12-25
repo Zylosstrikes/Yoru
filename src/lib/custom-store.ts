@@ -12,6 +12,8 @@ type CustomState = {
   add: (character: Character) => string | null;
   remove: (id: string) => void;
   get: (id: string) => Character | undefined;
+  /** Save a character opened from a share link (no creation cap; keeps an existing copy). */
+  adopt: (character: Character) => void;
 };
 
 export const useCustomStore = create<CustomState>()(
@@ -32,6 +34,11 @@ export const useCustomStore = create<CustomState>()(
         set({ characters: get().characters.filter((c) => c.id !== id) });
       },
       get: (id) => get().characters.find((c) => c.id === id),
+      adopt: (character) => {
+        const current = get().characters;
+        if (current.some((c) => c.id === character.id)) return;
+        set({ characters: [character, ...current] });
+      },
     }),
     {
       name: "yoru-custom-v1",

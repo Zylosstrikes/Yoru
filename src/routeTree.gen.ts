@@ -19,6 +19,7 @@ import { Route as StudioRouteImport } from './routes/studio'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiPictureRouteImport } from './routes/api/picture'
 import { Route as ApiPortraitRouteImport } from './routes/api/portrait'
+import { Route as ApiShareRouteImport } from './routes/api/share'
 import { Route as ApiSttRouteImport } from './routes/api/stt'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as CIdRouteImport } from './routes/c.$id'
@@ -75,6 +76,11 @@ const ApiPortraitRoute = ApiPortraitRouteImport.update({
   path: '/api/portrait',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiShareRoute = ApiShareRouteImport.update({
+  id: '/api/share',
+  path: '/api/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSttRoute = ApiSttRouteImport.update({
   id: '/api/stt',
   path: '/api/stt',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
+  '/api/share': typeof ApiShareRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
+  '/api/share': typeof ApiShareRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/api/chat': typeof ApiChatRoute
   '/api/picture': typeof ApiPictureRoute
   '/api/portrait': typeof ApiPortraitRoute
+  '/api/share': typeof ApiShareRoute
   '/api/stt': typeof ApiSttRoute
   '/api/tts': typeof ApiTtsRoute
   '/c/$id': typeof CIdRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
+    | '/api/share'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
@@ -183,6 +193,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
+    | '/api/share'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
@@ -200,6 +211,7 @@ export interface FileRouteTypes {
     | '/api/chat'
     | '/api/picture'
     | '/api/portrait'
+    | '/api/share'
     | '/api/stt'
     | '/api/tts'
     | '/c/$id'
@@ -218,6 +230,7 @@ export interface RootRouteChildren {
   ApiChatRoute: typeof ApiChatRoute
   ApiPictureRoute: typeof ApiPictureRoute
   ApiPortraitRoute: typeof ApiPortraitRoute
+  ApiShareRoute: typeof ApiShareRoute
   ApiSttRoute: typeof ApiSttRoute
   ApiTtsRoute: typeof ApiTtsRoute
   CIdRoute: typeof CIdRoute
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPortraitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/share': {
+      id: '/api/share'
+      path: '/api/share'
+      fullPath: '/api/share'
+      preLoaderRoute: typeof ApiShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/stt': {
       id: '/api/stt'
       path: '/api/stt'
@@ -346,6 +366,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiChatRoute: ApiChatRoute,
   ApiPictureRoute: ApiPictureRoute,
   ApiPortraitRoute: ApiPortraitRoute,
+  ApiShareRoute: ApiShareRoute,
   ApiSttRoute: ApiSttRoute,
   ApiTtsRoute: ApiTtsRoute,
   CIdRoute: CIdRoute,

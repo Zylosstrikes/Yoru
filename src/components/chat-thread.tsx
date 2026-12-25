@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Info, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Info, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Share2, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,7 @@ import { useFavStore } from "@/lib/fav-store";
 import { useMemoryStore } from "@/lib/memory-store";
 import { moodFromText } from "@/lib/mood";
 import { personaOf } from "@/lib/persona";
+import { publishSharedCharacter, shareLinkFor } from "@/lib/share-client";
 import { chatPayload } from "@/lib/chat-request";
 import { getChatModel } from "@/lib/models";
 import { openingLine, spokenLine, threadAllowsName } from "@/lib/name-hold";
@@ -118,6 +119,7 @@ export function ChatThread({
   const [videoStream, setVideoStream] = useState<MediaStream | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [theaterOpen, setTheaterOpen] = useState(startTheater);
   const [soulOpen, setSoulOpen] = useState(false);
@@ -410,6 +412,34 @@ export function ChatThread({
     cutAt(character.id, user.id);
   }
 
+  async function shareCharacter() {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const id = await publishSharedCharacter(character);
+      const url = shareLinkFor(id);
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: `${character.name} on Lantern Yoru`, url });
+        } catch {
+          /* dismissed */
+        }
+      }
+      toast.success(copied ? "Share link copied" : "Share link ready", { description: url });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't make a share link.");
+    } finally {
+      setSharing(false);
+    }
+  }
+
   async function copyLine(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -669,6 +699,19 @@ export function ChatThread({
         >
           <Info />
         </Button>
+        {character.custom ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="chat-icon-btn shrink-0 rounded-full"
+            aria-label="Share character link"
+            disabled={sharing}
+            onClick={() => void shareCharacter()}
+          >
+            <Share2 />
+          </Button>
+        ) : null}
         <div className="relative">
           <Button
             type="button"
@@ -911,6 +954,19 @@ export function ChatThread({
                 <RotateCcw className="size-4" />
                 Start over
               </button>
+              {character.custom ? (
+                <button
+                  type="button"
+                  disabled={sharing}
+                  onClick={() => {
+                    void shareCharacter();
+                  }}
+                  className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary disabled:opacity-40"
+                >
+                  <Share2 className="size-4" />
+                  {sharing ? "Making link…" : "Share character link"}
+                </button>
+              ) : null}
               {character.custom ? (
                 <button
                   type="button"

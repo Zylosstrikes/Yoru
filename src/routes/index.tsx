@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Plus, Search, Shuffle } from "lucide-react";
 import { AuthSlot } from "@/components/auth-slot";
 import { AppTabs } from "@/components/app-tabs";
@@ -31,6 +31,14 @@ const CHIP_TONE: Record<string, { on: string; off: string }> = {
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
+  const navigate = useNavigate();
+  // Support share links shaped like /?character=<id> by opening that character.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("character")?.trim() ?? "";
+    if (/^[a-z0-9-]{1,40}$/i.test(id)) {
+      void navigate({ to: "/c/$id", params: { id }, replace: true });
+    }
+  }, [navigate]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [seed, setSeed] = useState(1);

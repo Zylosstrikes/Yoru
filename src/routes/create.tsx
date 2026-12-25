@@ -281,7 +281,7 @@ function CreateCharacter() {
           {pending ? "Saving…" : "Open chat"}
         </Button>
         <p className="text-sm text-subtle text-pretty">
-          Adults only. Stays on this device. No sexual content.
+          Adults only. Saved on this device; use Share character link in the chat to send them to a friend. No sexual content.
         </p>
       </form>
       <AppTabs />
