@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { characterSystemPrompt } from "@/lib/characters";
+import { freeChatStream } from "@/lib/free-chat.server";
 import { localReply } from "@/lib/local-reply";
-import { apiModel, DEFAULT_MODEL, getChatModel, isChatModel, modelStyleLine } from "@/lib/models";
+import { DEFAULT_MODEL, getChatModel, isChatModel, modelStyleLine } from "@/lib/models";
 import { spokenLine, threadAllowsName } from "@/lib/name-hold";
 import { normalizePersona, resolveCharacter } from "@/lib/persona";
 
@@ -151,9 +152,6 @@ export const Route = createFileRoute("/api/chat")({
         const lastLine = played.at(-1)?.content ?? last.content;
         const rawFallback = localReply(character, lastLine, voice);
         const fallback = spokenLine(voice ? dialogueOnly(rawFallback) : rawFallback, character.name, allowName);
-        const apiKey = process.env.XAI_API_KEY?.trim();
-        if (!apiKey) return textReply(fallback);
-
         const voiceLine = voice
           ? "This turn is spoken aloud. Dialogue only. No italics, no actions, no narration."
           : "";
@@ -179,94 +177,50 @@ export const Route = createFileRoute("/api/chat")({
             ? data.scene.trim()
             : "";
         const chosen = isChatModel(data.model) ? data.model : DEFAULT_MODEL;
-        const model = apiModel(chosen);
         const styleLine = modelStyleLine(chosen);
 
-        try {
-          const upstream = await fetch("https://api.x.ai/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
-            signal: AbortSignal.timeout(20000),
-            body: JSON.stringify({
-              model,
-              stream: true,
-              temperature: getChatModel(chosen).temp,
-              max_tokens: voice ? 420 : 720,
-              messages: [
-                {
-                  role: "system",
-                  content: [characterSystemPrompt(character, bondLevel, memory), styleLine, toneLine, voiceLine, oocLine, rerollLine, continueLine, sceneLine]
-                    .filter(Boolean)
-                    .join("\n"),
-                },
-                ...played.map((m) => ({
-                  role: m.role,
-                  content: m.content,
-                })),
-              ],
-            }),
-          });
+        // Free providers (Gemini free tier, then Pollinations) with the local reply as last resort.
+        const stream = await freeChatStream({
+          system: [characterSystemPrompt(character, bondLevel, memory), styleLine, toneLine, voiceLine, oocLine, rerollLine, continueLine, sceneLine]
+            .filter(Boolean)
+            .join("\n"),
+          turns: played.map((m) => ({ role: m.role, content: m.content })),
+          temperature: getChatModel(chosen).temp,
+          maxTokens: voice ? 420 : 720,
+        });
+        if (!stream) return textReply(fallback);
 
-          if (!upstream.ok || !upstream.body) return textReply(fallback);
-
-          const encoder = new TextEncoder();
-          const decoder = new TextDecoder();
-          const reader = upstream.body.getReader();
-
-          const stream = new ReadableStream<Uint8Array>({
-            async start(controller) {
-              let buffer = "";
-              let sent = false;
-              try {
-                for (;;) {
-                  const { done, value } = await reader.read();
-                  if (done) break;
-                  buffer += decoder.decode(value, { stream: true });
-                  const lines = buffer.split("\n");
-                  buffer = lines.pop() ?? "";
-                  for (const line of lines) {
-                    const trimmed = line.trim();
-                    if (!trimmed.startsWith("data:")) continue;
-                    const payloadText = trimmed.slice(5).trim();
-                    if (!payloadText || payloadText === "[DONE]") continue;
-                    try {
-                      const payload = JSON.parse(payloadText) as {
-                        choices?: { delta?: { content?: string } }[];
-                      };
-                      const token = payload.choices?.[0]?.delta?.content;
-                      if (token) {
-                        sent = true;
-                        controller.enqueue(encoder.encode(token));
-                      }
-                    } catch {
-                      /* skip a malformed SSE chunk */
-                    }
-                  }
+        const encoder = new TextEncoder();
+        const reader = stream.getReader();
+        const guarded = new ReadableStream<Uint8Array>({
+          async start(controller) {
+            let sent = false;
+            try {
+              for (;;) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength > 0) {
+                  sent = true;
+                  controller.enqueue(value);
                 }
-              } catch {
-                /* client aborted or upstream dropped */
-              } finally {
-                if (!sent) controller.enqueue(encoder.encode(fallback));
-                controller.close();
               }
-            },
-            cancel() {
-              void reader.cancel();
-            },
-          });
-
-          return new Response(stream, {
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8",
-              "Cache-Control": "no-store",
-            },
-          });
-        } catch {
-          return textReply(fallback);
-        }
+            } catch {
+              /* client aborted or upstream dropped */
+            } finally {
+              if (!sent) controller.enqueue(encoder.encode(fallback));
+              controller.close();
+            }
+          },
+          cancel() {
+            void reader.cancel();
+          },
+        });
+        return new Response(guarded, {
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        });
       },
     },
   },
