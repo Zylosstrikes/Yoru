@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { freeTts } from "@/lib/free-media.server";
 import { speakable } from "@/lib/voice";
 
 const TtsRequest = z.object({
@@ -11,11 +12,6 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.XAI_API_KEY?.trim();
-        if (!apiKey) {
-          return Response.json({ error: "Voice is unavailable right now." }, { status: 503 });
-        }
-
         let json: unknown;
         try {
           json = await request.json();
@@ -33,27 +29,15 @@ export const Route = createFileRoute("/api/tts")({
           return Response.json({ error: "Nothing to say." }, { status: 400 });
         }
 
-        const upstream = await fetch("https://api.x.ai/v1/tts", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            text,
-            language: "en",
-            voice_id: parsed.data.voiceId ?? "eve",
-            output_format: { codec: "mp3", sample_rate: 24000, bit_rate: 128000 },
-          }),
-        });
-
-        if (!upstream.ok || !upstream.body) {
+        // Free voice: Gemini free-tier speech generation.
+        const audio = await freeTts(text, parsed.data.voiceId);
+        if (!audio) {
           return Response.json({ error: "Couldn't get a voice just then." }, { status: 502 });
         }
 
-        return new Response(upstream.body, {
+        return new Response(new Uint8Array(audio.data), {
           headers: {
-            "Content-Type": upstream.headers.get("content-type") ?? "audio/mpeg",
+            "Content-Type": audio.type,
             "Cache-Control": "no-store",
           },
         });

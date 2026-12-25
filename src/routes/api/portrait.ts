@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { freePicture, toDataUrl } from "@/lib/free-media.server";
 
 const PortraitRequest = z.object({
   name: z.string().min(2).max(40),
@@ -13,11 +14,6 @@ export const Route = createFileRoute("/api/portrait")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.XAI_API_KEY?.trim();
-        if (!apiKey) {
-          return Response.json({ error: "draw-local" }, { status: 503 });
-        }
-
         let json: unknown;
         try {
           json = await request.json();
@@ -40,42 +36,14 @@ export const Route = createFileRoute("/api/portrait")({
           "Talkie-style photorealistic AI companion portrait, cinematic night lighting, living skin texture, no text, no watermark, not anime, not a teenager.",
         ].join(" ");
 
+        // Free portraits: FLUX.1-schnell on its free Hugging Face Space, then Pollinations.
         try {
-          const upstream = await fetch("https://api.x.ai/v1/images/generations", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${apiKey}`,
-            },
-            signal: AbortSignal.timeout(28000),
-            body: JSON.stringify({
-              model: "grok-imagine-image",
-              prompt,
-              n: 1,
-              aspect_ratio: "2:3",
-              resolution: "1k",
-              response_format: "b64_json",
-            }),
-          });
-
-          if (!upstream.ok) {
-            return Response.json({ error: "draw-local" }, { status: 503 });
-          }
-
-          const body = (await upstream.json()) as {
-            data?: { url?: string; b64_json?: string }[];
-          };
-          const item = body.data?.[0];
-          if (item?.b64_json) {
-            return Response.json({ url: `data:image/jpeg;base64,${item.b64_json}` });
-          }
-          if (item?.url) {
-            return Response.json({ url: item.url });
-          }
-          return Response.json({ error: "draw-local" }, { status: 503 });
+          const pic = await freePicture(prompt, 512, 768);
+          if (pic) return Response.json({ url: toDataUrl(pic) });
         } catch {
-          return Response.json({ error: "draw-local" }, { status: 503 });
+          /* local drawing fallback */
         }
+        return Response.json({ error: "draw-local" }, { status: 503 });
       },
     },
   },

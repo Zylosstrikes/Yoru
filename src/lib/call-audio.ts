@@ -89,7 +89,7 @@ export async function playTts(text: string, voiceId: string, signal: AbortSignal
   const spoken = speakable(text);
   if (!spoken) return;
   try {
-    const timeout = AbortSignal.timeout(5000);
+    const timeout = AbortSignal.timeout(20000);
     const combined =
       typeof AbortSignal.any === "function" ? AbortSignal.any([signal, timeout]) : timeout;
     const res = await fetch("/api/tts", {
