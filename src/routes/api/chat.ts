@@ -125,7 +125,12 @@ export const Route = createFileRoute("/api/chat")({
         }
 
         const last = data.messages.at(-1);
-        if (!last || last.role !== "user") {
+        // Continue asks the character to add to its own last line, and a later
+        // speaker in a group chat replies after another character's line, so
+        // those two turns legitimately end on an assistant message.
+        const groupTurn = typeof data.scene === "string" && data.scene.trim().startsWith("GROUP CHAT");
+        const mayFollowAssistant = Boolean(data.continue) || groupTurn;
+        if (!last || (last.role !== "user" && !mayFollowAssistant)) {
           return Response.json({ error: "Send a message first." }, { status: 400 });
         }
 
@@ -149,6 +154,18 @@ export const Route = createFileRoute("/api/chat")({
           return { ...m, content: peeled.line, ooc: peeled.ooc };
         });
         const director = played.filter((m) => m.ooc).at(-1)?.ooc ?? "";
+        // Providers answer best when the last turn is from the user. When the
+        // thread ends on a character line (Continue, or the next speaker in a
+        // group chat), add a short user cue so the reply stays in character.
+        const turns = played.map((m) => ({ role: m.role, content: m.content }));
+        if (turns.at(-1)?.role === "assistant" && mayFollowAssistant) {
+          turns.push({
+            role: "user",
+            content: data.continue
+              ? "(Continue. Add one new short paragraph in character.)"
+              : "(Your turn. Reply in character to the last line.)",
+          });
+        }
         const lastLine = played.at(-1)?.content ?? last.content;
         const rawFallback = localReply(character, lastLine, voice);
         const fallback = spokenLine(voice ? dialogueOnly(rawFallback) : rawFallback, character.name, allowName);
@@ -184,7 +201,7 @@ export const Route = createFileRoute("/api/chat")({
           system: [characterSystemPrompt(character, bondLevel, memory), styleLine, toneLine, voiceLine, oocLine, rerollLine, continueLine, sceneLine]
             .filter(Boolean)
             .join("\n"),
-          turns: played.map((m) => ({ role: m.role, content: m.content })),
+          turns,
           temperature: getChatModel(chosen).temp,
           maxTokens: voice ? 420 : 720,
         });
