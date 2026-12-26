@@ -66,7 +66,7 @@ export function CharacterCard({
           <h2 className="truncate font-display text-2xl leading-none text-foreground">
             {character.name.split(" ")[0]}
           </h2>
-          <p className="truncate text-xs font-medium tracking-wide text-blush">
+          <p className="truncate text-xs font-medium tracking-wide text-[#fff4f8] drop-shadow-[0_1px_3px_rgba(0,0,0,.65)]">
             {character.custom ? "Yours · " : ""}
             {character.role}
           </p>

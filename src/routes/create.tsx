@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MusicToggle } from "@/components/night-audio";
 import { AppTabs } from "@/components/app-tabs";
+import { ImportCharacterButton, StarterPackSection } from "@/components/character-import";
 import { playTts } from "@/lib/call-audio";
 import { useCustomStore } from "@/lib/custom-store";
 import { drawLocalPortrait } from "@/lib/drawn-portrait";
@@ -122,7 +123,8 @@ function CreateCharacter() {
           </Link>
         </Button>
         <h1 className="font-display text-xl">New character</h1>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-1">
+          <ImportCharacterButton className="h-10" />
           <MusicToggle />
         </div>
       </header>
@@ -284,6 +286,9 @@ function CreateCharacter() {
           Adults only. Saved on this device; use Share character link in the chat to send them to a friend. No sexual content.
         </p>
       </form>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-4">
+        <StarterPackSection />
+      </div>
       <AppTabs />
     </main>
   );

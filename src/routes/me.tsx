@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AppTabs } from "@/components/app-tabs";
 import { CharacterCard } from "@/components/character-card";
+import { ImportCharacterButton, StarterPackSection } from "@/components/character-import";
 import { AuthSlot } from "@/components/auth-slot";
 import { CHARACTERS } from "@/lib/characters";
 import { useBondStore } from "@/lib/bond-store";
@@ -53,7 +54,7 @@ function MePage() {
         <section className="rounded-xl bg-blush/15 px-4 py-4">
           {isPending ? (
             <div className="h-16 rounded-lg bg-background/40" aria-hidden="true" />
-          ) : user ? (
+          ) : user && !user.isDevFallback ? (
             <div className="flex items-center gap-3">
               {user.profileImageUrl ? (
                 <img src={user.profileImageUrl} alt="" className="size-12 rounded-full object-cover" />
@@ -74,12 +75,16 @@ function MePage() {
             <div className="space-y-3">
               <p className="text-sm text-muted">Account</p>
               <p className="font-display text-3xl">Guest</p>
-              <Link
-                to="/login"
-                className="inline-flex h-11 items-center rounded-full bg-blush px-4 text-sm font-medium text-blush-foreground"
-              >
-                Sign in with Google
-              </Link>
+              {user?.isDevFallback ? (
+                <p className="text-sm text-muted">Your characters and chats are saved on this device.</p>
+              ) : (
+                <Link
+                  to="/login"
+                  className="inline-flex h-11 items-center rounded-full bg-blush px-4 text-sm font-medium text-blush-foreground"
+                >
+                  Sign in
+                </Link>
+              )}
             </div>
           )}
         </section>
@@ -106,7 +111,10 @@ function MePage() {
           )}
         </section>
         <section>
-          <p className="mb-3 text-sm font-medium text-lilac">Yours</p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-lilac">Yours</p>
+            <ImportCharacterButton className="h-9" />
+          </div>
           {custom.length === 0 ? (
             <Link to="/create" className="text-sm underline-offset-4 hover:underline">
               Make a character
@@ -119,6 +127,7 @@ function MePage() {
             </div>
           )}
         </section>
+        <StarterPackSection />
         {desk.length > 0 ? (
           <section>
             <p className="mb-3 text-sm font-medium text-honey">Creator desk</p>

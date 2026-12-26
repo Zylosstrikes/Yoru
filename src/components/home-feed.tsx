@@ -105,7 +105,7 @@ function FeaturedRow({ characters }: { characters: Character[] }) {
               <div className="card-wash-lilac absolute inset-0" aria-hidden="true" />
               <div className="absolute inset-x-0 bottom-0 flex min-w-0 flex-col gap-1 p-4">
                 <h2 className="truncate font-display text-4xl leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,.7)]">{character.name.split(" ")[0]}</h2>
-                <p className="truncate text-xs font-medium tracking-wide text-blush">
+                <p className="truncate text-xs font-medium tracking-wide text-[#fff4f8] drop-shadow-[0_1px_3px_rgba(0,0,0,.65)]">
                   {character.custom ? "Yours · " : ""}
                   {character.role}
                 </p>

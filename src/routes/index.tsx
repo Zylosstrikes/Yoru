@@ -4,6 +4,7 @@ import { Plus, Search, Shuffle } from "lucide-react";
 import { AuthSlot } from "@/components/auth-slot";
 import { AppTabs } from "@/components/app-tabs";
 import { CharacterCard } from "@/components/character-card";
+import { ImportCharacterButton, StarterPackSection } from "@/components/character-import";
 import { DustField } from "@/components/dust-field";
 import { DiscoverFeed } from "@/components/home-feed";
 import { MusicToggle } from "@/components/night-audio";
@@ -96,6 +97,15 @@ function Home() {
               <AuthSlot className="h-10 px-3 text-sm sm:h-11 sm:px-3.5 sm:text-sm" />
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ImportCharacterButton />
+            <a
+              href="#starter-pack"
+              className="inline-flex h-10 items-center justify-center rounded-full bg-honey/20 px-3.5 text-sm font-medium text-honey"
+            >
+              Starter pack
+            </a>
+          </div>
           <div className="relative">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle"
@@ -183,6 +193,9 @@ function Home() {
             </div>
           </section>
         )}
+        <div id="starter-pack" className="mt-10 scroll-mt-48">
+          <StarterPackSection />
+        </div>
         <p className="mt-10 max-w-md text-sm leading-relaxed text-subtle text-pretty">
           Original adults. Make your own. Ask for a picture. Threads stay here.
         </p>

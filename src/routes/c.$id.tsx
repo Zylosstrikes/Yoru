@@ -5,6 +5,8 @@ import { getCharacter, type Character } from "@/lib/characters";
 import { useCustomStore } from "@/lib/custom-store";
 import { isCustomId } from "@/lib/persona";
 import { fetchSharedCharacter } from "@/lib/share-client";
+import { getStarterCharacter } from "@/lib/starter-pack";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/c/$id")({
@@ -26,7 +28,9 @@ function CharacterChat() {
   });
   const builtIn = getCharacter(id);
   const hydrated = useCustomStore((s) => s.hydrated);
-  const custom = useCustomStore((s) => s.get(id));
+  const localCustom = useCustomStore((s) => s.get(id));
+  const starter = localCustom ? undefined : getStarterCharacter(id);
+  const custom = localCustom ?? starter;
   const adopt = useCustomStore((s) => s.adopt);
   const [shared, setShared] = useState<Character | null>(null);
   // idle -> loading -> done, for custom ids that aren't on this device yet.
@@ -44,6 +48,9 @@ function CharacterChat() {
       if (found) {
         adopt(found);
         setShared(found);
+        toast.success(`Imported ${found.name.split(" ")[0]}`, {
+          description: "Added to your characters from the shared link.",
+        });
       }
       setLookup("done");
     });
@@ -51,6 +58,11 @@ function CharacterChat() {
       cancelled = true;
     };
   }, [missingLocally, id, adopt]);
+
+  // Opening a starter-pack character directly keeps it in this device's roster.
+  useEffect(() => {
+    if (hydrated && starter && !localCustom) adopt(starter);
+  }, [hydrated, starter, localCustom, adopt]);
 
   const character = builtIn ?? custom ?? (shared?.id === id ? shared : undefined);
 

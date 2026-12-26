@@ -25,10 +25,22 @@ function GroupPicker() {
   }
 
   return (
-    <main className="min-h-dvh bg-background pb-28 text-foreground">
+    <main className="min-h-dvh bg-background pb-[calc(7rem+env(safe-area-inset-bottom))] text-foreground">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 px-4 py-3 backdrop-blur-md">
-        <h1 className="font-display text-2xl">New group</h1>
-        <p className="text-sm text-muted">Pick 2 to 4. They'll hear each other.</p>
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-2xl">New group</h1>
+            <p className="text-sm text-muted">Pick 2 to 4. They'll hear each other.</p>
+          </div>
+          <Button
+            type="button"
+            className="h-11 shrink-0 rounded-full px-4 disabled:bg-secondary disabled:text-foreground disabled:opacity-100"
+            disabled={picked.length < 2}
+            onClick={() => void navigate({ to: "/g/$ids", params: { ids: groupKey(picked) } })}
+          >
+            Open table · {picked.length}
+          </Button>
+        </div>
       </header>
       <div className="mx-auto grid max-w-lg grid-cols-3 gap-2 px-4 py-4">
         {roster.map((character) => {
@@ -45,16 +57,6 @@ function GroupPicker() {
             </button>
           );
         })}
-      </div>
-      <div className="fixed inset-x-0 bottom-20 z-20 mx-auto flex max-w-lg justify-center px-4">
-        <Button
-          type="button"
-          className="h-12 rounded-full px-6"
-          disabled={picked.length < 2}
-          onClick={() => void navigate({ to: "/g/$ids", params: { ids: groupKey(picked) } })}
-        >
-          Open table · {picked.length}
-        </Button>
       </div>
       <AppTabs />
     </main>
