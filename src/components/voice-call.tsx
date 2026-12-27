@@ -12,6 +12,7 @@ import { listenOnce } from "@/lib/listen";
 import { DEFAULT_MODEL, type ChatModelId } from "@/lib/models";
 import { isNightAudioWanted, startNightAudio, stopNightAudio } from "@/lib/night-audio";
 import { chatPayload } from "@/lib/chat-request";
+import { storyMemoryFor } from "@/lib/story-memory";
 import { localReply } from "@/lib/local-reply";
 import { openingLine, spokenLine, threadAllowsName } from "@/lib/name-hold";
 import { ttsVoiceFor } from "@/lib/voice";
@@ -119,6 +120,7 @@ export function VoiceCall({
             bondLevel,
             model: modelId,
             voice: true,
+            memory: storyMemoryFor(character.id),
           }),
         ),
       });

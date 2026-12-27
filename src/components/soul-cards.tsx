@@ -30,7 +30,7 @@ export function SoulCards({ character, onClose }: { character: Character; onClos
             <X />
           </Button>
         </div>
-        <p className="mt-1 text-sm text-muted">What {first} is allowed to keep about you, and what they already are.</p>
+        <p className="mt-1 text-sm text-muted">What {first} remembers about you and the story. Pinned cards are sent with every reply, call, and group chat.</p>
         <div className="mt-5 flex flex-col gap-3">
           {cards.map((card) => (
             <article key={card.id} className="soul-card rounded-xl p-4">

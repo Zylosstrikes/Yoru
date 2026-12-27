@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowLeft, ArrowUp, Download } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { LivePortrait } from "@/components/live-portrait";
 import { AppTabs } from "@/components/app-tabs";
+import { StoryExportSheet } from "@/components/story-export";
 import type { Character } from "@/lib/characters";
 import { chatPayload } from "@/lib/chat-request";
 import { useChatStore, type ChatMessage } from "@/lib/chat-store";
 import { groupKey, groupScene, localGroupReply } from "@/lib/group";
+import { storyMemoryFor, storyNotesFor } from "@/lib/story-memory";
 import { spokenLine, threadAllowsName } from "@/lib/name-hold";
 import { usePrefsStore } from "@/lib/prefs-store";
 import { cn } from "@/lib/utils";
@@ -40,6 +42,7 @@ export function GroupThread({ members }: { members: Character[] }) {
   const modelId = usePrefsStore((s) => s.modelId);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const sendingRef = useRef(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const turnRef = useRef(0);
@@ -68,6 +71,7 @@ export function GroupThread({ members }: { members: Character[] }) {
           chatPayload(speaker, useChatStore.getState().threads[key], {
             bondLevel: 4,
             model: modelId,
+            memory: storyMemoryFor(speaker.id),
             scene: groupScene(members, speaker),
           }),
         ),
@@ -134,6 +138,16 @@ export function GroupThread({ members }: { members: Character[] }) {
           <p className="truncate font-medium">{names}</p>
           <p className="text-xs text-muted">Group · {members.length}</p>
         </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="ml-auto rounded-full bg-background/20"
+          aria-label="Save story"
+          onClick={() => setExportOpen(true)}
+        >
+          <Download />
+        </Button>
       </header>
       <div className="relative z-10 flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
         {messages.map((message, i) => {
@@ -181,6 +195,16 @@ export function GroupThread({ members }: { members: Character[] }) {
           </Button>
         </div>
       </form>
+      {exportOpen ? (
+        <StoryExportSheet
+          title={`Group story: ${names}`}
+          subtitle={`Group chat · ${members.length} characters`}
+          messages={messages}
+          speakerName={(m) => members.find((c) => c.id === m.speakerId)?.name ?? members[0]?.name ?? "Character"}
+          notes={members.flatMap((c) => storyNotesFor(c.id).map((n) => `${c.name.split(" ")[0]}: ${n}`))}
+          onClose={() => setExportOpen(false)}
+        />
+      ) : null}
       <AppTabs />
     </div>
   );

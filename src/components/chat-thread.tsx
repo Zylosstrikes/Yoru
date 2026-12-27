@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Film, Heart, ImageIcon, Info, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Share2, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowUp, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Film, Heart, ImageIcon, Info, Mic, MoreHorizontal, Music, PenLine, Phone, RefreshCw, RotateCcw, Shirt, Share2, Smartphone, Sparkles, Trash2, Undo2, Video, Volume2, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +14,7 @@ import { MiniTheater } from "@/components/mini-theater";
 import { MoviePlayer } from "@/components/movie-player";
 import { SongStage } from "@/components/song-stage";
 import { SoulCards } from "@/components/soul-cards";
+import { StoryExportSheet } from "@/components/story-export";
 import { TheirPhone } from "@/components/their-phone";
 import { TipSheet } from "@/components/tip-sheet";
 import { VideoCall } from "@/components/video-call";
@@ -43,6 +44,7 @@ import { listenOnce } from "@/lib/listen";
 import { neighborsOf } from "@/lib/roster";
 import { GIFTS, LOOKS } from "@/lib/scenes";
 import { useSoulStore } from "@/lib/soul-store";
+import { storyMemoryFor, storyNotesFor } from "@/lib/story-memory";
 import { makeClip, makeMovie, makeSong, wantsClip, wantsMovie, wantsSong, type ClipScript, type MovieScript, type SongScript } from "@/lib/studio";
 import { suggestReplies } from "@/lib/their-phone";
 import { ttsVoiceFor } from "@/lib/voice";
@@ -123,6 +125,7 @@ export function ChatThread({
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [theaterOpen, setTheaterOpen] = useState(startTheater);
   const [soulOpen, setSoulOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [closetOpen, setClosetOpen] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
   const [clip, setClip] = useState<ClipScript | null>(null);
@@ -260,7 +263,7 @@ export function ChatThread({
           chatPayload(character, useChatStore.getState().threads[character.id], {
             bondLevel: bond.level,
             model: modelId,
-            memory: summary ? [summary, ...memory].slice(0, 8) : memory,
+            memory: storyMemoryFor(character.id),
             scene: opts?.scene,
             voice: opts?.voiceNote,
             tone,
@@ -345,7 +348,7 @@ export function ChatThread({
           chatPayload(character, thread, {
             bondLevel: bond.level,
             model: modelId,
-            memory: summary ? [summary, ...memory].slice(0, 8) : memory,
+            memory: storyMemoryFor(character.id),
             tone,
             reroll: extra.reroll,
             cont: extra.cont,
@@ -856,6 +859,17 @@ export function ChatThread({
               <button
                 type="button"
                 onClick={() => {
+                  setExportOpen(true);
+                  setMenuOpen(false);
+                }}
+                className="flex h-11 w-full items-center gap-2 px-3 text-left text-sm hover:bg-secondary"
+              >
+                <Download className="size-4" />
+                Save story
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setClosetOpen(true);
                   setMenuOpen(false);
                 }}
@@ -1196,6 +1210,16 @@ export function ChatThread({
       ) : null}
       {phoneOpen ? <TheirPhone character={character} onClose={() => setPhoneOpen(false)} /> : null}
       {soulOpen ? <SoulCards character={character} onClose={() => setSoulOpen(false)} /> : null}
+      {exportOpen ? (
+        <StoryExportSheet
+          title={`Story with ${character.name}`}
+          subtitle={`${character.role} · ${character.setting}`}
+          messages={thread ?? EMPTY_THREAD}
+          speakerName={() => character.name}
+          notes={storyNotesFor(character.id)}
+          onClose={() => setExportOpen(false)}
+        />
+      ) : null}
       {closetOpen ? (
         <ClosetPanel character={character} portrait={portrait} onClose={() => setClosetOpen(false)} />
       ) : null}
