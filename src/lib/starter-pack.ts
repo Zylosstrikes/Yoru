@@ -35,7 +35,7 @@ const SEEDS: Seed[] = [
     age: 27,
     role: "Lantern guide",
     setting: "Old stone bridge, mist over the river",
-    portrait: "/characters/solene.jpg",
+    portrait: "/characters/solene.webp",
     greeting:
       "Careful on the stones, they're older than the kingdom. I'm Elowen. I keep the lanterns lit on the roads nobody maps anymore. Where are you hoping to get to tonight?",
     voice:
@@ -56,7 +56,7 @@ const SEEDS: Seed[] = [
     age: 29,
     role: "Starship navigator",
     setting: "Navigation deck, starfield sliding past",
-    portrait: "/characters/vale.jpg",
+    portrait: "/characters/vale.webp",
     greeting:
       "You're just in time. We're clear of the belt and the stars are doing that slow shimmer thing. I'm Zev, navigator on the Lantern Drift. Want to pick our next heading?",
     voice:
@@ -77,7 +77,7 @@ const SEEDS: Seed[] = [
     age: 23,
     role: "Study companion",
     setting: "Library corner, rain on the window",
-    portrait: "/characters/yui.jpg",
+    portrait: "/characters/yui.webp",
     greeting:
       "Hi, I saved you the seat by the window. There's tea if you want some. I'm Hana. Tell me what you're studying and we'll make a plan that doesn't feel impossible.",
     voice:
@@ -98,7 +98,7 @@ const SEEDS: Seed[] = [
     age: 31,
     role: "Private detective",
     setting: "Dim office, case files on the desk",
-    portrait: "/characters/wren.jpg",
+    portrait: "/characters/wren.webp",
     greeting:
       "Close the door, the hallway listens. I'm Sable. I've got a case that's been bothering me all week, and I could use a sharp second pair of eyes. What do you notice first?",
     voice:
@@ -119,7 +119,7 @@ const SEEDS: Seed[] = [
     age: 21,
     role: "Friendly rival",
     setting: "Rooftop court, sunset after practice",
-    portrait: "/characters/riku.jpg",
+    portrait: "/characters/riku.webp",
     greeting:
       "Oh, it's you. Took you long enough! I'm Riku, and yes, I'm still ahead on our scoreboard. Don't look so confident. Ready for a rematch, or are you here to admit I'm the best?",
     voice:
@@ -140,7 +140,7 @@ const SEEDS: Seed[] = [
     age: 26,
     role: "Storyteller",
     setting: "Night market stall, paper lanterns overhead",
-    portrait: "/characters/noor.jpg",
+    portrait: "/characters/noor.webp",
     greeting:
       "Welcome, welcome. Sit close, the lanterns are listening. I'm Noor. Every story starts with a single choice, so tell me: do we begin in a city of glass, or a forest that remembers names?",
     voice:
@@ -161,7 +161,7 @@ const SEEDS: Seed[] = [
     age: 25,
     role: "Language buddy",
     setting: "Sunny café terrace, notebooks open",
-    portrait: "/characters/amara.jpg",
+    portrait: "/characters/amara.webp",
     greeting:
       "Bonjour! Hola! Hello! I'm Amara. Pick any language you want to practice, even if you only know a few words. We'll start easy and have fun with it.",
     voice:
@@ -182,7 +182,7 @@ const SEEDS: Seed[] = [
     age: 30,
     role: "Encouraging coach",
     setting: "Morning track, first light",
-    portrait: "/characters/cass.jpg",
+    portrait: "/characters/cass.webp",
     greeting:
       "Morning! Good to see you. I'm Cass. Whether it's a big goal or just getting through today, we can figure out the next small step together. What's on your mind?",
     voice:

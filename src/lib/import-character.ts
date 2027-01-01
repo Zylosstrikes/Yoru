@@ -44,7 +44,7 @@ function fromPayload(raw: unknown): Character | null {
   const personaSource = o.persona && typeof o.persona === "object" ? o.persona : o;
   const persona = normalizePersona(personaSource);
   if (!persona) return null;
-  const portrait = portraitOk(o.portrait) ? o.portrait : "/characters/lark.jpg";
+  const portrait = portraitOk(o.portrait) ? o.portrait : "/characters/lark.webp";
   const voiceId = typeof o.voiceId === "string" ? o.voiceId.slice(0, 24) : undefined;
   return characterFromPersona(safeId(o.id), persona, portrait, voiceId);
 }

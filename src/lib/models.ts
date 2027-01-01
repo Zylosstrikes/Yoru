@@ -18,7 +18,7 @@ export const CHAT_MODELS = [
     hint: "Original Talkie",
     blurb: "The first Talkie night. Softer light, longer looks.",
     group: "talkie",
-    image: "/characters/nyra.jpg",
+    image: "/characters/nyra.webp",
     temp: 1,
     style:
       "Glow mode: older Talkie energy. Slightly theatrical, lantern-warm, a little nostalgic. Keep the sentences sung, not typed.",
@@ -30,7 +30,7 @@ export const CHAT_MODELS = [
     hint: "Early Glow",
     blurb: "Shorter, punchier, a bit raw around the edges.",
     group: "talkie",
-    image: "/characters/hana.jpg",
+    image: "/characters/hana.webp",
     temp: 0.95,
     style:
       "abab 5.5: keep replies tighter and a little rougher. Less polish, more impulse.",
@@ -42,7 +42,7 @@ export const CHAT_MODELS = [
     hint: "Classic Glow",
     blurb: "The 2024 house model. Character first, plot second.",
     group: "talkie",
-    image: "/characters/rin.jpg",
+    image: "/characters/rin.webp",
     temp: 1,
     style:
       "abab 6.5: stay in character hard. Opinions first. Do not explain yourself.",
@@ -78,7 +78,7 @@ export const CHAT_MODELS = [
     hint: "Cleaner follow-through",
     blurb: "M2 with a firmer grip on what you just said.",
     group: "talkie",
-    image: "/characters/vale.jpg",
+    image: "/characters/vale.webp",
     temp: 0.98,
     style:
       "MiniMax-M2.1: answer the last line precisely, then add one new beat. No wandering.",
@@ -102,7 +102,7 @@ export const CHAT_MODELS = [
     hint: "Highspeed",
     blurb: "Same bite, less wait. Talkie's fast lane.",
     group: "talkie",
-    image: "/characters/ivo.jpg",
+    image: "/characters/ivo.webp",
     temp: 0.92,
     style:
       "M2.5 Turbo: short, fast, still in character. 3–5 sentences. No padding.",

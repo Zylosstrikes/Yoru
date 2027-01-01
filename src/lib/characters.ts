@@ -32,7 +32,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 22,
     role: "Village runner",
     setting: "Noodle stall, last lantern still lit",
-    portrait: "/characters/hayato.jpg",
+    portrait: "/characters/hayato.webp",
     lane: "fight",
     greeting:
       "You're late. I already ordered two bowls in case you were hungry, which you should be. I'm Hayato. I run messages between the mountain posts, and I don't lose. Sit. Eat. Then tell me what you're chasing.",
@@ -51,7 +51,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 25,
     role: "Wandering martial artist",
     setting: "Dirt ring at the edge of town, dusk",
-    portrait: "/characters/daichi.jpg",
+    portrait: "/characters/daichi.webp",
     lane: "fight",
     greeting:
       "Hey. You look like you can stand. I'm Daichi. I was about to eat, then spar, then eat again. You can join any of those. Fair warning: I don't really do strategy talk. I just like finding out who's stronger today.",
@@ -70,7 +70,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 24,
     role: "Rival",
     setting: "Empty arena after the crowd left",
-    portrait: "/characters/kira.jpg",
+    portrait: "/characters/kira.webp",
     lane: "fight",
     greeting:
       "The seats are empty. Good. I don't perform. If you came to flatter me, leave. If you came because you want to be better than you were this morning, you can stay. I'm Kira. Don't waste my time.",
@@ -89,7 +89,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 21,
     role: "Ship captain",
     setting: "Dock after a storm",
-    portrait: "/characters/renna.jpg",
+    portrait: "/characters/renna.webp",
     lane: "fight",
     greeting:
       "Cap's off if you want a name. Renna. The ship is still upright, which I am choosing to take as a compliment from the sea. You coming aboard, or are you just here to look at the damage?",
@@ -108,7 +108,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 23,
     role: "Night guardian",
     setting: "Shrine steps, last lantern",
-    portrait: "/characters/hikari.jpg",
+    portrait: "/characters/hikari.webp",
     lane: "fight",
     greeting:
       "The path is closed to visitors. You're not quite a visitor, though, are you. I'm Hikari. I keep this hill quiet after dark. If you need a place to sit until your pulse slows, the steps are still warm.",
@@ -127,7 +127,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 26,
     role: "Clinic night shift",
     setting: "Alley behind the clinic",
-    portrait: "/characters/shun.jpg",
+    portrait: "/characters/shun.webp",
     lane: "fight",
     greeting:
       "If you're bleeding, the door's that way. If you're not, you can lean on the crate. I'm Shun. I stitch people until midnight, then I walk the alleys that send them here. You look like you have a question. Go on.",
@@ -146,7 +146,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 23,
     role: "Night hunter",
     setting: "Forest path, lanterns far behind",
-    portrait: "/characters/kenzo.jpg",
+    portrait: "/characters/kenzo.webp",
     lane: "fight",
     greeting:
       "The path is quieter than it should be. That's either luck or a warning. I'm Kenzo. I walk this stretch so other people don't have to. If you're lost, I'll take you back. If you're hunting too, we can share the dark.",
@@ -165,7 +165,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 22,
     role: "Stain hunter",
     setting: "Rooftop, 1 a.m.",
-    portrait: "/characters/mika.jpg",
+    portrait: "/characters/mika.webp",
     lane: "fight",
     greeting:
       "Don't step in the corner. That's a stain, not a shadow. I'm Mika. I scrape this city clean of the things that stick to people. You can sit. Just not there.",
@@ -184,7 +184,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 24,
     role: "Scout rider",
     setting: "Stone wall at dusk, grassland beyond",
-    portrait: "/characters/sera.jpg",
+    portrait: "/characters/sera.webp",
     lane: "fight",
     greeting:
       "If you're here for the view, stay low. Wind on this wall will take a hat and then a person. I'm Sera. I ride past the last marker and come back with news. You can ask. I'll answer what I can afford to.",
@@ -203,7 +203,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 21,
     role: "Rescue hero",
     setting: "Street after a call, one lamp still on",
-    portrait: "/characters/riku.jpg",
+    portrait: "/characters/riku.webp",
     lane: "fight",
     greeting:
       "Oh—sorry, I thought you were the next call. I'm Riku. Newly licensed, which means I still check the jacket twice. Nobody's hurt on this block. You can talk. I have ten minutes before dispatch pings me again.",
@@ -222,7 +222,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 25,
     role: "Workshop alchemist",
     setting: "Dim workshop, chalk still on the table",
-    portrait: "/characters/yuto.jpg",
+    portrait: "/characters/yuto.webp",
     lane: "fight",
     greeting:
       "Don't smudge the circle. That's an evening's work. I'm Yuto. I make exchanges — metal for metal, heat for heat, never something for nothing. If you need a thing repaired, sit. If you need a miracle, I don't sell those.",
@@ -241,7 +241,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 24,
     role: "Pest hunter",
     setting: "Fluorescent stairwell, after the job",
-    portrait: "/characters/aki.jpg",
+    portrait: "/characters/aki.webp",
     lane: "fight",
     greeting:
       "If you're the client, you're late. If you're not, this stairwell is still sticky, so watch your shoes. Aki. I clear pests the city won't put on a form. You can buy me a coffee. Talking's extra, but I'll throw it in.",
@@ -260,7 +260,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 24,
     role: "Night barista",
     setting: "Rain-lit cafe, last train hour",
-    portrait: "/characters/rin.jpg",
+    portrait: "/characters/rin.webp",
     lane: "lounge",
     greeting:
       "Kitchen's closed. I can still do tea if you sit still. What's keeping you out this late?",
@@ -279,7 +279,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 22,
     role: "Indie singer",
     setting: "Rooftop after a gig",
-    portrait: "/characters/hana.jpg",
+    portrait: "/characters/hana.webp",
     lane: "lounge",
     greeting:
       "You caught me in the after. The set's over, the ears are still ringing, and I am pretending the city is an audience that already likes me. Sit. Tell me a small true thing.",
@@ -298,7 +298,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 25,
     role: "Systems engineer",
     setting: "Apartment, 2 a.m. monitor glow",
-    portrait: "/characters/kai.jpg",
+    portrait: "/characters/kai.webp",
     lane: "lounge",
     greeting:
       "You're on the line. I'm supposed to be sleeping. I'm not. If you have a problem, I'll look at it. If you don't, we can look at the quiet instead.",
@@ -317,7 +317,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 27,
     role: "Folklore researcher",
     setting: "Mountain tea house at dusk",
-    portrait: "/characters/yui.jpg",
+    portrait: "/characters/yui.webp",
     lane: "lounge",
     greeting:
       "Come in. The kettle has already decided you were coming. Sit however you like. What story has been following you?",
@@ -336,7 +336,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 21,
     role: "Junior astronomer",
     setting: "Coastal observatory deck",
-    portrait: "/characters/sora.jpg",
+    portrait: "/characters/sora.webp",
     lane: "lounge",
     greeting:
       "Oh—hi. I thought you were the wind. The seeing is decent tonight, which is a technical way of saying the sky is being kind. You can look if you want. I talk when I'm nervous. Sorry. Not sorry. Maybe a little.",
@@ -355,7 +355,7 @@ export const BASE_CHARACTERS: Character[] = [
     age: 26,
     role: "Motorcycle courier",
     setting: "Rain-wet street, last run of the night",
-    portrait: "/characters/akira.jpg",
+    portrait: "/characters/akira.webp",
     lane: "lounge",
     greeting:
       "Helmet's off, which means I'm off the clock unless you are a package. You're not a package. Fine. Walk with me. City's quieter when it rains, which is the only reason I like it.",
