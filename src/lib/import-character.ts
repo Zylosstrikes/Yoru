@@ -76,7 +76,7 @@ export async function resolveImport(text: string): Promise<ImportResult> {
   if (!id) {
     return {
       ok: false,
-      error: "That doesn't look like a character link. Paste a link like yoru.lumenaiassistant.com/c/u-… or a share code.",
+      error: "That doesn't look like a character link. Paste a link like lantern-yoru.onrender.com/c/u-… or a share code.",
     };
   }
   const builtIn = getCharacter(id);

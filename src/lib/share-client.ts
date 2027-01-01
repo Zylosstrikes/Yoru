@@ -1,7 +1,7 @@
 import type { Character } from "./characters";
 import { characterFromPersona, normalizePersona } from "./persona";
 
-export const SHARE_ORIGIN = "https://yoru.lumenaiassistant.com";
+export const SHARE_ORIGIN = "https://lantern-yoru.onrender.com";
 
 export function shareLinkFor(id: string) {
   return `${SHARE_ORIGIN}/c/${encodeURIComponent(id)}`;

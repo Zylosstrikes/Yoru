@@ -146,7 +146,7 @@ export function ImportCharacterDialog({
             setError("");
           }}
           rows={3}
-          placeholder="https://yoru.lumenaiassistant.com/c/u-…"
+          placeholder="https://lantern-yoru.onrender.com/c/u-…"
           className="min-h-20 resize-none"
         />
         <div className="mt-3 flex flex-wrap gap-2">
